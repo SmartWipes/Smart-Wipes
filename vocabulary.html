@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生詞簡報製作提示詞生成器</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+h1 { color: #24594c; font-size: 26px; }
+label { display: block; margin-top: 18px; font-weight: bold; }
+textarea, select, input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+textarea { min-height: 100px; }
+.options label {
+  font-weight: normal;
+  margin-top: 10px;
+}
+button {
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 15px 5px 5px 0;
+}
+button:hover { background: #397b68; }
+#result { min-height: 300px; }
+a { color: #24594c; }
+</style>
+</head>
+<body>
+<div class="container">
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>生詞簡報製作提示詞生成器</h1>
+<p>依照學習者程度與教學需求，快速產生華語生詞簡報提示詞。</p>
+
+<label for="words">一、輸入生詞</label>
+<textarea id="words" placeholder="例如：餐廳、牛肉麵、好吃、喜歡"></textarea>
+
+<label for="level">二、學習者程度</label>
+<select id="level">
+<option>初級 A1</option>
+<option>初級 A2</option>
+<option>中級 B1</option>
+<option>中高級 B2</option>
+<option>高級 C1</option>
+</select>
+
+<label for="language">三、解釋語言</label>
+<select id="language">
+<option>繁體中文</option>
+<option>繁體中文＋英文</option>
+<option>繁體中文＋越南語</option>
+<option>繁體中文＋日文</option>
+</select>
+
+<label for="book">四、教材與課次（選填）</label>
+<input type="text" id="book" placeholder="例如：當代中文課程第一冊第四課">
+
+<label>五、簡報內容</label>
+<div class="options">
+<label><input type="checkbox" value="漢語拼音與聲調" checked> 漢語拼音與聲調</label>
+<label><input type="checkbox" value="詞性與詞義" checked> 詞性與詞義</label>
+<label><input type="checkbox" value="符合程度的例句" checked> 例句</label>
+<label><input type="checkbox" value="圖片設計建議" checked> 圖片設計</label>
+<label><input type="checkbox" value="常見搭配詞"> 搭配詞</label>
+<label><input type="checkbox" value="近義詞比較"> 近義詞比較</label>
+<label><input type="checkbox" value="生詞練習與答案" checked> 練習與答案</label>
+</div>
+
+<button onclick="generate()">生成提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+<button onclick="location.reload()">重新設定</button>
+
+<label for="result">生成結果</label>
+<textarea id="result" readonly placeholder="提示詞將顯示在這裡"></textarea>
+<p id="status" aria-live="polite"></p>
+
+</div>
+
+<script>
+function generate() {
+  const words = document.getElementById("words").value.trim();
+  const level = document.getElementById("level").value;
+  const language = document.getElementById("language").value;
+  const book = document.getElementById("book").value.trim();
+  const options = Array.from(
+    document.querySelectorAll('input[type="checkbox"]:checked')
+  ).map(item => item.value);
+
+  if (!words) {
+    alert("請先輸入生詞！");
+    return;
+  }
+
+  document.getElementById("result").value =
+`你是一位專業的華語教師，請設計一份生詞教學簡報。
+
+【學習者程度】
+${level}
+
+【解釋語言】
+${language}
+
+【教材與課次】
+${book || "未指定"}
+
+【目標生詞】
+${words}
+
+【教學內容】
+${options.map((item, i) => (i + 1) + ". " + item).join("\n")}
+
+【簡報設計要求】
+1. 每個生詞安排一張投影片。
+2. 使用繁體中文及正確的漢語拼音。
+3. 詞義解釋與例句須符合學習者程度。
+4. 避免使用超出學生程度的詞彙。
+5. 例句應貼近日常生活情境。
+6. 最後安排生詞複習活動。
+7. 若包含練習，請另外提供教師用答案。
+8. 請以逐頁投影片格式呈現，方便製作PPT。
+
+請直接產出完整的簡報內容。`;
+
+  document.getElementById("status").textContent = "提示詞已生成！";
+}
+
+async function copyResult() {
+  const result = document.getElementById("result").value;
+  if (!result) {
+    alert("請先生成提示詞！");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(result);
+    document.getElementById("status").textContent = "已成功複製！";
+  } catch (error) {
+    document.getElementById("result").select();
+    document.getElementById("status").textContent = "請手動複製選取的文字。";
+  }
+}
+</script>
+</body>
+</html>
