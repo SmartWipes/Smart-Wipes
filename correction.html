@@ -1,0 +1,969 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語語法偏誤分析與練習生成器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+h1, h2, h3 {
+  color: #24594c;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+textarea, select, input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 110px;
+}
+
+button {
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 12px 5px 5px 0;
+}
+
+button:hover {
+  background: #397b68;
+}
+
+a {
+  color: #24594c;
+}
+
+.note {
+  background: #eef4f1;
+  padding: 18px;
+  border-radius: 10px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+
+.analysis-card {
+  border: 1px solid #b8ccc4;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 15px;
+  line-height: 1.8;
+}
+
+.wrong {
+  background: #fff0f0;
+  color: #a83232;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.correct {
+  background: #e9f5ed;
+  color: #246b40;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.warning {
+  background: #fff7e2;
+  color: #806321;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.question {
+  border-bottom: 1px solid #d5e3dc;
+  padding: 15px 0;
+}
+
+.question input {
+  margin-bottom: 8px;
+}
+
+#promptResult {
+  min-height: 350px;
+}
+
+#printArea {
+  display: none;
+}
+
+@media print {
+
+  body {
+    background: white;
+    padding: 0;
+  }
+
+  .container {
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #printArea {
+    display: block;
+  }
+
+  .answer-page {
+    break-before: page;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="no-print">
+
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>✏️ 華語語法偏誤分析與練習生成器</h1>
+
+<p>
+協助華語教師辨識學習者常見的語法偏誤，
+分析可能原因，並設計補救教學活動。
+</p>
+
+<label for="level">一、學習者程度</label>
+
+<select id="level">
+<option>初級 A1</option>
+<option>初級 A2</option>
+<option>中級 B1</option>
+<option>中高級 B2</option>
+<option>高級 C1</option>
+</select>
+
+<label for="language">二、學習者母語</label>
+
+<select id="language">
+<option>越南語</option>
+<option>英語</option>
+<option>日語</option>
+<option>韓語</option>
+<option>泰語</option>
+<option>印尼語</option>
+<option>其他／不確定</option>
+</select>
+
+<label for="category">三、目標語法</label>
+
+<select id="category">
+
+<option value="negation">不／沒</option>
+<option value="de">的／得／地</option>
+<option value="le">動態助詞「了」</option>
+<option value="measure">量詞</option>
+<option value="order">語序</option>
+<option value="compare">比字句</option>
+<option value="ba">把字句</option>
+<option value="complement">補語</option>
+
+</select>
+
+<label for="sentence">四、輸入學生的句子</label>
+
+<textarea id="sentence"
+placeholder="例如：我昨天不去學校。每行輸入一個句子。"></textarea>
+
+<label for="context">五、學生想表達的意思或情境（選填）</label>
+
+<textarea id="context"
+placeholder="例如：學生想說昨天沒有去學校，而不是昨天決定不去學校。"></textarea>
+
+<button onclick="loadExample()">
+載入偏誤範例
+</button>
+
+<button onclick="analyze()">
+開始偏誤分析
+</button>
+
+<button onclick="clearAll()">
+清除內容
+</button>
+
+<h2>六、偏誤分析結果</h2>
+
+<div id="analysis"></div>
+
+<h2>七、補救教學與語法練習</h2>
+
+<p>
+依照所選語法點，產生改錯練習及教師用答案。
+</p>
+
+<button onclick="generateExercises()">
+生成語法練習
+</button>
+
+<button onclick="checkExercises()">
+檢查答案
+</button>
+
+<button onclick="printWorksheet()">
+列印工作單
+</button>
+
+<div id="exercises"></div>
+
+<p id="exerciseScore" aria-live="polite"></p>
+
+<h2>八、AI 深度偏誤分析</h2>
+
+<p>
+若學生的句子較複雜，教師可使用以下提示詞，
+交由 AI 協助進一步分析。
+</p>
+
+<button onclick="generatePrompt()">
+生成 AI 分析提示詞
+</button>
+
+<button onclick="copyPrompt()">
+複製提示詞
+</button>
+
+<textarea id="promptResult" readonly
+placeholder="AI 分析提示詞將顯示於此處"></textarea>
+
+<p id="status" aria-live="polite"></p>
+
+<div class="note">
+
+<strong>使用說明與限制</strong>
+
+<p>
+本工具內建常見華語語法偏誤範例，
+採用規則比對方式提供初步分析。
+</p>
+
+<p>
+未偵測到偏誤，不代表句子一定正確。
+語法是否適切仍須考慮上下文、語意與語用情境。
+</p>
+
+<p>
+學習者的偏誤可能來自母語遷移、語法規則過度類推、
+學習經驗或其他因素，不應僅根據國籍或母語判定原因。
+</p>
+
+<p>
+教師應確認分析結果後，再進行補救教學。
+</p>
+
+<a href="https://chatgpt.com/"
+target="_blank" rel="noopener noreferrer">
+前往 ChatGPT
+</a>
+
+<br>
+
+<a href="https://gemini.google.com/"
+target="_blank" rel="noopener noreferrer">
+前往 Gemini
+</a>
+
+</div>
+
+</div>
+
+<div id="printArea"></div>
+
+</div>
+
+<script>
+
+const database = {
+
+  negation: {
+    name: "不／沒",
+
+    explanation:
+      "「不」常用於習慣、意願及一般否定；" +
+      "「沒」常用於否定已發生的動作或經驗。",
+
+    teaching:
+      "使用昨天、今天、明天的時間軸，" +
+      "搭配圖片比較習慣、意願與事件是否發生。",
+
+    items: [
+      {
+        wrong: "我昨天不去學校。",
+        correct: "我昨天沒去學校。",
+        reason: "若表示昨天沒有發生上學的動作，應使用「沒」。若表示當時的意願，「不」也可能成立。"
+      },
+      {
+        wrong: "我沒喜歡喝咖啡。",
+        correct: "我不喜歡喝咖啡。",
+        reason: "表示一般喜好時，通常使用「不」。"
+      },
+      {
+        wrong: "我不吃過牛肉麵。",
+        correct: "我沒吃過牛肉麵。",
+        reason: "否定過去的經驗，通常使用「沒（有）＋動詞＋過」。"
+      }
+    ]
+  },
+
+  de: {
+    name: "的／得／地",
+
+    explanation:
+      "「的」常連接修飾語與名詞；" +
+      "「地」常連接狀語與動詞；" +
+      "「得」常連接動詞與程度或狀態補語。",
+
+    teaching:
+      "使用三種不同顏色標示名詞、動詞與補語，" +
+      "讓學生觀察句型位置。",
+
+    items: [
+      {
+        wrong: "她唱歌唱的很好。",
+        correct: "她唱歌唱得很好。",
+        reason: "動詞後的程度補語應使用「得」。"
+      },
+      {
+        wrong: "這是我得書。",
+        correct: "這是我的書。",
+        reason: "表示所有關係時使用「的」。"
+      },
+      {
+        wrong: "他高興得走進教室。",
+        correct: "他高興地走進教室。",
+        reason: "「高興」修飾後面的動作時，應使用「地」。"
+      }
+    ]
+  },
+
+  le: {
+    name: "動態助詞「了」",
+
+    explanation:
+      "動態助詞「了」可表示動作的完成或實現。" +
+      "否定已完成的動作時，通常使用「沒（有）＋動詞」，" +
+      "不保留動態助詞「了」。",
+
+    teaching:
+      "利用動作圖片及時間軸，比較完成、未完成與狀態變化。",
+
+    items: [
+      {
+        wrong: "我昨天沒買了書。",
+        correct: "我昨天沒買書。",
+        reason: "否定已發生的動作時，通常不使用動態助詞「了」。"
+      },
+      {
+        wrong: "我沒吃了早餐。",
+        correct: "我沒吃早餐。",
+        reason: "「沒」否定動作的發生，應去掉動態助詞「了」。"
+      },
+      {
+        wrong: "他昨天沒有看了電影。",
+        correct: "他昨天沒有看電影。",
+        reason: "否定完成的動作時，使用「沒有＋動詞」。"
+      }
+    ]
+  },
+
+  measure: {
+    name: "量詞",
+
+    explanation:
+      "華語中數詞與名詞之間通常需要量詞。" +
+      "不同名詞可搭配不同的量詞。",
+
+    teaching:
+      "使用實物與圖片，讓學生練習數量及量詞配對。",
+
+    items: [
+      {
+        wrong: "我買了三書。",
+        correct: "我買了三本書。",
+        reason: "書通常使用量詞「本」。"
+      },
+      {
+        wrong: "桌上有兩杯書。",
+        correct: "桌上有兩本書。",
+        reason: "「杯」常用於杯裝飲品，不適合修飾書。"
+      },
+      {
+        wrong: "我有一件狗。",
+        correct: "我有一隻狗。",
+        reason: "狗通常使用量詞「隻」。"
+      }
+    ]
+  },
+
+  order: {
+    name: "語序",
+
+    explanation:
+      "華語的時間、地點與方式等狀語，" +
+      "通常放在主要動詞之前。",
+
+    teaching:
+      "將主語、時間、地點、動詞及賓語製作成詞卡，" +
+      "讓學生重新排列句子。",
+
+    items: [
+      {
+        wrong: "我吃飯在餐廳。",
+        correct: "我在餐廳吃飯。",
+        reason: "在一般陳述句中，表示動作地點的狀語通常放在動詞前。"
+      },
+      {
+        wrong: "他學中文每天。",
+        correct: "他每天學中文。",
+        reason: "表示頻率的時間狀語通常放在主要動詞前。"
+      },
+      {
+        wrong: "我買昨天一本書。",
+        correct: "我昨天買一本書。",
+        reason: "時間狀語「昨天」通常放在動詞之前。"
+      }
+    ]
+  },
+
+  compare: {
+    name: "比字句",
+
+    explanation:
+      "基本比較句型為「A＋比＋B＋形容詞」。" +
+      "可加入「一點、很多」等表示差異程度的成分。",
+
+    teaching:
+      "使用不同身高、價格及大小的圖片，" +
+      "引導學生進行比較。",
+
+    items: [
+      {
+        wrong: "我比他很高。",
+        correct: "我比他高。",
+        reason: "基本比字句通常不在形容詞前使用「很」。"
+      },
+      {
+        wrong: "今天比昨天非常冷。",
+        correct: "今天比昨天冷很多。",
+        reason: "表示比較差異時，可使用「冷很多」。"
+      },
+      {
+        wrong: "這本書比那本書很貴。",
+        correct: "這本書比那本書貴。",
+        reason: "基本比字句應直接使用形容詞或適當的差量成分。"
+      }
+    ]
+  },
+
+  ba: {
+    name: "把字句",
+
+    explanation:
+      "把字句通常表示對特定事物的處置及其結果。" +
+      "動詞後常需要結果、方向、數量或其他成分。",
+
+    teaching:
+      "使用移動物品、關門及整理桌面的動作，" +
+      "呈現事物受到處置後的變化。",
+
+    items: [
+      {
+        wrong: "我把書放。",
+        correct: "我把書放在桌上。",
+        reason: "在此句中，應補充放置的地點或結果。"
+      },
+      {
+        wrong: "他把門關。",
+        correct: "他把門關上了。",
+        reason: "一般完整陳述句可補充結果成分「上」。"
+      },
+      {
+        wrong: "我把作業寫。",
+        correct: "我把作業寫完了。",
+        reason: "加入結果補語「完」，使處置結果更明確。"
+      }
+    ]
+  },
+
+  complement: {
+    name: "補語",
+
+    explanation:
+      "補語可以說明動作的結果、程度、方向或可能性。",
+
+    teaching:
+      "使用連續動作圖片，讓學生觀察動作及結果之間的關係。",
+
+    items: [
+      {
+        wrong: "我完寫作業了。",
+        correct: "我寫完作業了。",
+        reason: "結果補語「完」應放在動詞「寫」後面。"
+      },
+      {
+        wrong: "他跑得快很。",
+        correct: "他跑得很快。",
+        reason: "程度副詞「很」應放在形容詞「快」之前。"
+      },
+      {
+        wrong: "我聽中文不懂。",
+        correct: "我聽不懂中文。",
+        reason: "可能補語「不懂」應緊接在動詞「聽」後面。"
+      }
+    ]
+  }
+};
+
+let currentExercises = [];
+
+function get(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function normalize(text) {
+  return text.replace(/[\s。！？!?，,]/g, "");
+}
+
+function addElement(tag, text, parent, className) {
+
+  const element = document.createElement(tag);
+
+  element.textContent = text;
+
+  if (className) {
+    element.className = className;
+  }
+
+  parent.appendChild(element);
+
+  return element;
+}
+
+function loadExample() {
+
+  const group = database[get("category")];
+
+  document.getElementById("sentence").value =
+    group.items.map(item => item.wrong).join("\n");
+}
+
+function analyze() {
+
+  const input = get("sentence");
+
+  if (!input) {
+    alert("請先輸入學生的句子！");
+    return;
+  }
+
+  const output = document.getElementById("analysis");
+
+  output.replaceChildren();
+
+  const sentences = input.split(/\n+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const selected = database[get("category")];
+
+  sentences.forEach((sentence, index) => {
+
+    const card = document.createElement("div");
+
+    card.className = "analysis-card";
+
+    output.appendChild(card);
+
+    addElement(
+      "h3",
+      "第 " + (index + 1) + " 句",
+      card
+    );
+
+    addElement("p", "學生原句：" + sentence, card);
+
+    let matched = null;
+    let matchedGroup = null;
+
+    for (const group of Object.values(database)) {
+
+      const item = group.items.find(item =>
+        normalize(item.wrong) === normalize(sentence)
+      );
+
+      if (item) {
+        matched = item;
+        matchedGroup = group;
+        break;
+      }
+    }
+
+    if (matched) {
+
+      addElement(
+        "p",
+        "⚠️ 可能的語法偏誤：" + matchedGroup.name,
+        card,
+        "wrong"
+      );
+
+      addElement(
+        "p",
+        "✓ 建議修正：" + matched.correct,
+        card,
+        "correct"
+      );
+
+      addElement(
+        "p",
+        "偏誤說明：" + matched.reason,
+        card
+      );
+
+      addElement(
+        "p",
+        "語法重點：" + matchedGroup.explanation,
+        card
+      );
+
+      addElement(
+        "p",
+        "補救教學：" + matchedGroup.teaching,
+        card
+      );
+
+    } else {
+
+      addElement(
+        "p",
+        "目前未找到完全符合的內建偏誤範例，" +
+        "無法自動判定句子是否正確。",
+        card,
+        "warning"
+      );
+
+      addElement(
+        "p",
+        "可參考語法重點：" + selected.explanation,
+        card
+      );
+
+      addElement(
+        "p",
+        "建議使用下方 AI 深度偏誤分析功能，" +
+        "並由教師確認結果。",
+        card
+      );
+    }
+  });
+}
+
+function generateExercises() {
+
+  const group = database[get("category")];
+
+  currentExercises = [...group.items];
+
+  const output = document.getElementById("exercises");
+
+  output.replaceChildren();
+
+  addElement("h3", group.name + " 改錯練習", output);
+
+  addElement(
+    "p",
+    "請修改以下句子，使其符合一般語法及指定語意。",
+    output
+  );
+
+  currentExercises.forEach((item, index) => {
+
+    const question = document.createElement("div");
+
+    question.className = "question";
+
+    output.appendChild(question);
+
+    addElement(
+      "p",
+      (index + 1) + ". " + item.wrong,
+      question
+    );
+
+    const input = document.createElement("input");
+
+    input.id = "answer" + index;
+
+    input.placeholder = "請輸入修正後的句子";
+
+    question.appendChild(input);
+
+    const feedback = addElement("p", "", question);
+
+    feedback.id = "feedback" + index;
+  });
+
+  document.getElementById("exerciseScore").textContent = "";
+}
+
+function checkExercises() {
+
+  if (!currentExercises.length) {
+
+    alert("請先生成語法練習！");
+
+    return;
+  }
+
+  let score = 0;
+
+  currentExercises.forEach((item, index) => {
+
+    const answer = get("answer" + index);
+
+    const feedback =
+      document.getElementById("feedback" + index);
+
+    if (normalize(answer) === normalize(item.correct)) {
+
+      score++;
+
+      feedback.className = "correct";
+
+      feedback.textContent = "✓ 符合參考答案！";
+
+    } else {
+
+      feedback.className = "warning";
+
+      feedback.textContent =
+        "參考答案：" + item.correct +
+        "｜" + item.reason +
+        "（其他合理答案可由教師確認。）";
+    }
+  });
+
+  document.getElementById("exerciseScore").textContent =
+    "符合參考答案：" + score +
+    " / " + currentExercises.length + " 題";
+}
+
+function generatePrompt() {
+
+  if (!get("sentence")) {
+
+    alert("請先輸入學生的句子！");
+
+    return;
+  }
+
+  const group = database[get("category")];
+
+  document.getElementById("promptResult").value =
+`你是一位專業的第二語言華語教師，請協助分析學生的語法偏誤。
+
+【學習者程度】
+${get("level")}
+
+【學習者母語】
+${get("language")}
+
+【目標語法】
+${group.name}
+
+【學生原句】
+${get("sentence")}
+
+【語意及情境】
+${get("context") || "未提供，請考慮不同語境的可能性。"}
+
+【分析要求】
+
+1. 判斷句子是否存在語法、語意或語用問題。
+2. 不要將所有不常見的句子直接判定為錯誤。
+3. 標示可能的偏誤位置。
+4. 提供自然且符合原意的修正句。
+5. 解釋語法規則及使用條件。
+6. 分析可能的偏誤原因，例如母語遷移或過度類推。
+7. 不可僅根據母語推定偏誤原因。
+8. 提供適合學習者程度的補救教學方法。
+9. 設計三道改錯題、三道選擇題及兩道情境造句題。
+10. 提供教師用答案與解析。
+
+【輸出格式】
+
+學生原句：
+偏誤類型：
+修正建議：
+偏誤原因：
+語法說明：
+補救教學：
+練習題：
+參考答案：
+
+請使用繁體中文回答，並標示不確定的分析結果。`;
+
+  document.getElementById("status").textContent =
+    "AI 分析提示詞已生成！";
+}
+
+async function copyPrompt() {
+
+  const text = get("promptResult");
+
+  if (!text) {
+    alert("請先生成提示詞！");
+    return;
+  }
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    document.getElementById("status").textContent =
+      "已成功複製！";
+
+  } catch (error) {
+
+    document.getElementById("promptResult").select();
+
+    document.getElementById("status").textContent =
+      "請手動複製選取的文字。";
+  }
+}
+
+function printWorksheet() {
+
+  if (!currentExercises.length) {
+
+    generateExercises();
+  }
+
+  const area = document.getElementById("printArea");
+
+  area.replaceChildren();
+
+  addElement("h1", "華語語法補救練習工作單", area);
+
+  addElement(
+    "p",
+    "姓名：____________ 日期：____________",
+    area
+  );
+
+  addElement(
+    "p",
+    "學習者程度：" + get("level"),
+    area
+  );
+
+  addElement(
+    "h2",
+    "請修正以下句子",
+    area
+  );
+
+  currentExercises.forEach((item, index) => {
+
+    addElement(
+      "p",
+      (index + 1) + ". " + item.wrong,
+      area
+    );
+
+    addElement(
+      "p",
+      "答案：__________________________________",
+      area
+    );
+  });
+
+  const answers = document.createElement("section");
+
+  answers.className = "answer-page";
+
+  area.appendChild(answers);
+
+  addElement("h1", "教師用參考答案", answers);
+
+  currentExercises.forEach((item, index) => {
+
+    addElement(
+      "h3",
+      (index + 1) + ". " + item.correct,
+      answers
+    );
+
+    addElement("p", item.reason, answers);
+  });
+
+  window.print();
+}
+
+function clearAll() {
+
+  document.getElementById("sentence").value = "";
+
+  document.getElementById("context").value = "";
+
+  document.getElementById("analysis").replaceChildren();
+
+  document.getElementById("exercises").replaceChildren();
+
+  document.getElementById("promptResult").value = "";
+
+  document.getElementById("exerciseScore").textContent = "";
+
+  document.getElementById("status").textContent = "";
+
+  currentExercises = [];
+}
+
+</script>
+
+</body>
+</html>
