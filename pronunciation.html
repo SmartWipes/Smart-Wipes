@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>華語發音與最小對立練習生成器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+h1, h2, h3 {
+  color: #24594c;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+select, textarea, input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 120px;
+}
+
+button {
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 10px 5px 5px 0;
+}
+
+button:hover {
+  background: #397b68;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+a {
+  color: #24594c;
+}
+
+.note {
+  background: #eef4f1;
+  padding: 18px;
+  border-radius: 12px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.word-card {
+  border: 1px solid #b8ccc4;
+  background: #f7faf8;
+  padding: 20px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.hanzi {
+  font-size: 48px;
+  font-weight: bold;
+  color: #24594c;
+}
+
+.pinyin {
+  font-size: 23px;
+  margin: 8px;
+}
+
+.quiz {
+  border: 2px solid #b8ccc4;
+  padding: 24px;
+  border-radius: 15px;
+  margin-top: 25px;
+}
+
+.quiz-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.quiz-options button {
+  flex: 1;
+  min-width: 110px;
+  font-size: 22px;
+  background: #e3eee8;
+  color: #24594c;
+  border: 1px solid #b8ccc4;
+}
+
+.quiz-options button:hover {
+  background: #c5ded2;
+}
+
+.correct {
+  color: #247a42;
+  font-weight: bold;
+}
+
+.wrong {
+  color: #b43c3c;
+  font-weight: bold;
+}
+
+#feedback {
+  min-height: 28px;
+  font-size: 18px;
+}
+
+.progress {
+  height: 10px;
+  background: #e0e8e3;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #397b68;
+  transition: width 0.3s;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+th, td {
+  border: 1px solid #b8ccc4;
+  padding: 12px;
+  text-align: center;
+}
+
+th {
+  background: #24594c;
+  color: white;
+}
+
+#printArea {
+  display: none;
+}
+
+@media print {
+
+  body {
+    background: white;
+    padding: 0;
+  }
+
+  .container {
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #printArea {
+    display: block;
+  }
+
+  th {
+    color: black;
+    background: white;
+  }
+
+  .answer-page {
+    break-before: page;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="no-print">
+
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>🎤 華語發音與最小對立練習生成器</h1>
+
+<p>針對第二語言華語學習者容易混淆的語音，提供發音說明、聽辨練習與教師用工作單。</p>
+
+<label for="category">一、語音練習類型</label>
+
+<select id="category" onchange="loadGroup()">
+
+<option value="an-ang">前後鼻音：an / ang</option>
+<option value="en-eng">前後鼻音：en / eng</option>
+<option value="in-ing">前後鼻音：in / ing</option>
+<option value="z-zh">平舌音與翹舌音：z / zh</option>
+<option value="c-ch">平舌音與翹舌音：c / ch</option>
+<option value="s-sh">平舌音與翹舌音：s / sh</option>
+<option value="n-l">聲母辨別：n / l</option>
+<option value="j-q">送氣與不送氣：j / q</option>
+<option value="tones">四聲辨別練習</option>
+
+</select>
+
+<label for="level">二、學習者程度</label>
+
+<select id="level">
+<option>初級 A1</option>
+<option>初級 A2</option>
+<option>中級 B1</option>
+</select>
+
+<label for="speed">三、語音播放速度</label>
+
+<select id="speed">
+<option value="0.65">慢速</option>
+<option value="0.85" selected>教學速度</option>
+<option value="1">正常速度</option>
+</select>
+
+<label for="voice">四、語音選擇</label>
+
+<select id="voice">
+<option value="">系統預設中文語音</option>
+</select>
+
+<p id="audioStatus" aria-live="polite"></p>
+
+<div class="note">
+
+<h2>發音重點</h2>
+
+<div id="explanation"></div>
+
+</div>
+
+<h2>五、最小對立詞練習</h2>
+
+<div id="wordCards" class="grid"></div>
+
+<h2>六、聽音辨別測驗</h2>
+
+<label for="questionCount">題目數量</label>
+
+<select id="questionCount">
+<option value="5">5 題</option>
+<option value="10" selected>10 題</option>
+<option value="15">15 題</option>
+</select>
+
+<button onclick="startQuiz()">開始聽辨測驗</button>
+
+<div id="quizArea" class="quiz" hidden>
+
+<p id="questionNumber"></p>
+
+<div class="progress">
+<div id="progressBar"></div>
+</div>
+
+<h3>請聽語音，選擇正確的答案。</h3>
+
+<button id="playButton" onclick="playQuestion()">
+🔊 播放語音
+</button>
+
+<div id="quizOptions" class="quiz-options"></div>
+
+<p id="feedback" aria-live="polite"></p>
+
+<button id="nextButton" onclick="nextQuestion()" disabled>
+下一題
+</button>
+
+<p id="score"></p>
+
+</div>
+
+<h2>七、教師用發音工作單</h2>
+
+<p>自動產生聽辨練習及教師答案，方便課堂使用。</p>
+
+<button onclick="generateWorksheet()">
+生成並列印工作單
+</button>
+
+<div class="note">
+
+<strong>教學建議</strong>
+
+<ol>
+<li>教師先示範兩種語音的發音方式。</li>
+<li>學生觀察教師的口形與舌位。</li>
+<li>學生跟讀最小對立詞。</li>
+<li>進行聽音辨別測驗。</li>
+<li>教師針對學生的錯誤進行個別糾音。</li>
+</ol>
+
+<p>本工具使用瀏覽器語音合成功能，實際發音品質依裝置及語音系統而異。教師應先確認語音是否適合教學。</p>
+
+</div>
+
+</div>
+
+<div id="printArea"></div>
+
+</div>
+
+<script>
+
+const groups = {
+
+  "an-ang": {
+    explanation:
+      "an：發音結尾為前鼻音 [n]，舌尖接觸上齒齦。\n" +
+      "ang：發音結尾為後鼻音 [ŋ]，舌根接觸軟顎。\n" +
+      "教學重點：引導學生感受舌尖與舌根位置的差異。",
+    pairs: [
+      [["班","bān"],["幫","bāng"]],
+      [["三","sān"],["桑","sāng"]],
+      [["山","shān"],["商","shāng"]],
+      [["半","bàn"],["棒","bàng"]],
+      [["看","kàn"],["抗","kàng"]]
+    ]
+  },
+
+  "en-eng": {
+    explanation:
+      "en：以舌尖接觸上齒齦結束發音。\n" +
+      "eng：以舌根接觸軟顎結束發音。\n" +
+      "教學重點：比較前鼻音與後鼻音的發音位置。",
+    pairs: [
+      [["分","fēn"],["風","fēng"]],
+      [["真","zhēn"],["爭","zhēng"]],
+      [["身","shēn"],["聲","shēng"]],
+      [["陳","chén"],["成","chéng"]],
+      [["盆","pén"],["朋","péng"]]
+    ]
+  },
+
+  "in-ing": {
+    explanation:
+      "in：發完 i 後，舌尖接觸上齒齦。\n" +
+      "ing：發完 i 後，舌根接觸軟顎。\n" +
+      "教學重點：保持 i 的起始口形，注意鼻音結尾。",
+    pairs: [
+      [["金","jīn"],["京","jīng"]],
+      [["心","xīn"],["星","xīng"]],
+      [["林","lín"],["零","líng"]],
+      [["親","qīn"],["青","qīng"]],
+      [["新","xīn"],["興","xīng"]]
+    ]
+  },
+
+  "z-zh": {
+    explanation:
+      "z：舌尖前、不送氣的塞擦音。\n" +
+      "zh：舌尖後、不送氣的塞擦音。\n" +
+      "教學重點：比較舌尖位置，不必過度捲舌。",
+    pairs: [
+      [["早","zǎo"],["找","zhǎo"]],
+      [["租","zū"],["豬","zhū"]],
+      [["走","zǒu"],["肘","zhǒu"]],
+      [["增","zēng"],["爭","zhēng"]],
+      [["栽","zāi"],["摘","zhāi"]]
+    ]
+  },
+
+  "c-ch": {
+    explanation:
+      "c：舌尖前、送氣的塞擦音。\n" +
+      "ch：舌尖後、送氣的塞擦音。\n" +
+      "教學重點：保持送氣，注意舌尖位置的差異。",
+    pairs: [
+      [["草","cǎo"],["炒","chǎo"]],
+      [["粗","cū"],["初","chū"]],
+      [["擦","cā"],["插","chā"]],
+      [["藏","cáng"],["長","cháng"]],
+      [["猜","cāi"],["拆","chāi"]]
+    ]
+  },
+
+  "s-sh": {
+    explanation:
+      "s：舌尖前擦音。\n" +
+      "sh：舌尖後擦音。\n" +
+      "教學重點：比較氣流通過的位置及舌尖位置。",
+    pairs: [
+      [["三","sān"],["山","shān"]],
+      [["掃","sǎo"],["少","shǎo"]],
+      [["素","sù"],["樹","shù"]],
+      [["桑","sāng"],["商","shāng"]],
+      [["搜","sōu"],["收","shōu"]]
+    ]
+  },
+
+  "n-l": {
+    explanation:
+      "n：鼻音，舌尖接觸上齒齦，氣流經鼻腔通過。\n" +
+      "l：邊音，舌尖接觸上齒齦，氣流從舌頭兩側通過。\n" +
+      "教學重點：感受鼻腔共鳴與氣流方向的差異。",
+    pairs: [
+      [["男","nán"],["藍","lán"]],
+      [["牛","niú"],["流","liú"]],
+      [["年","nián"],["連","lián"]],
+      [["怒","nù"],["路","lù"]],
+      [["腦","nǎo"],["老","lǎo"]]
+    ]
+  },
+
+  "j-q": {
+    explanation:
+      "j：舌面前、不送氣的塞擦音。\n" +
+      "q：舌面前、送氣的塞擦音。\n" +
+      "教學重點：使用紙片觀察送氣強弱的差異。",
+    pairs: [
+      [["雞","jī"],["七","qī"]],
+      [["家","jiā"],["掐","qiā"]],
+      [["江","jiāng"],["槍","qiāng"]],
+      [["酒","jiǔ"],["九","jiǔ"]],
+      [["件","jiàn"],["欠","qiàn"]]
+    ].filter(pair => pair[0][1] !== pair[1][1])
+  },
+
+  "tones": {
+    explanation:
+      "第一聲：高平調 55。\n" +
+      "第二聲：上升調 35。\n" +
+      "第三聲：單字調值通常標為 214，連續語流中可能變調。\n" +
+      "第四聲：下降調 51。\n" +
+      "教學重點：搭配手勢呈現聲調的高低變化。",
+    pairs: [
+      [["媽","mā"],["麻","má"],["馬","mǎ"],["罵","mà"]],
+      [["衣","yī"],["姨","yí"],["椅","yǐ"],["意","yì"]],
+      [["書","shū"],["熟","shú"],["暑","shǔ"],["樹","shù"]],
+      [["包","bāo"],["薄","báo"],["飽","bǎo"],["報","bào"]]
+    ]
+  }
+};
+
+let voices = [];
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+function get(id) {
+  return document.getElementById(id).value;
+}
+
+function loadVoices() {
+
+  if (!("speechSynthesis" in window)) {
+    document.getElementById("audioStatus").textContent =
+      "此瀏覽器不支援語音播放，仍可使用文字及工作單功能。";
+    return;
+  }
+
+  voices = speechSynthesis.getVoices()
+    .filter(v => /^zh/i.test(v.lang))
+    .sort((a,b) =>
+      Number(b.lang === "zh-TW") -
+      Number(a.lang === "zh-TW")
+    );
+
+  const select = document.getElementById("voice");
+
+  select.replaceChildren();
+
+  select.add(new Option("系統預設中文語音", ""));
+
+  voices.forEach((voice, index) => {
+    select.add(
+      new Option(
+        voice.name + " (" + voice.lang + ")",
+        String(index)
+      )
+    );
+  });
+
+  document.getElementById("audioStatus").textContent =
+    voices.length
+      ? "已偵測到中文語音。"
+      : "尚未偵測到中文語音，請確認裝置語音設定。";
+}
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) {
+    alert("此瀏覽器不支援語音播放！");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance =
+    new SpeechSynthesisUtterance(text);
+
+  utterance.lang = "zh-TW";
+  utterance.rate = Number(get("speed"));
+
+  const selected = get("voice");
+
+  const voice = selected !== ""
+    ? voices[Number(selected)]
+    : voices.find(v => v.lang === "zh-TW") || voices[0];
+
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  }
+
+  utterance.onerror = function() {
+    document.getElementById("audioStatus").textContent =
+      "語音播放失敗，請確認中文語音是否已安裝。";
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+function loadGroup() {
+
+  const group = groups[get("category")];
+
+  const explanation =
+    document.getElementById("explanation");
+
+  explanation.textContent = group.explanation;
+  explanation.style.whiteSpace = "pre-line";
+
+  const cards =
+    document.getElementById("wordCards");
+
+  cards.replaceChildren();
+
+  group.pairs.flat().forEach(word => {
+
+    const card = document.createElement("div");
+    card.className = "word-card";
+
+    const hanzi = document.createElement("div");
+    hanzi.className = "hanzi";
+    hanzi.textContent = word[0];
+
+    const pinyin = document.createElement("div");
+    pinyin.className = "pinyin";
+    pinyin.textContent = word[1];
+
+    const button = document.createElement("button");
+    button.textContent = "🔊 聽發音";
+    button.onclick = () => speak(word[0]);
+
+    card.append(hanzi, pinyin, button);
+
+    cards.appendChild(card);
+  });
+
+  document.getElementById("quizArea").hidden = true;
+}
+
+function shuffle(array) {
+
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [result[i], result[j]] =
+      [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function createQuestions(count) {
+
+  const group = groups[get("category")];
+
+  return Array.from({length: count}, () => {
+
+    const pair =
+      group.pairs[
+        Math.floor(Math.random() * group.pairs.length)
+      ];
+
+    const answer =
+      pair[Math.floor(Math.random() * pair.length)];
+
+    return {
+      options: shuffle(pair),
+      answer: answer
+    };
+  });
+}
+
+function startQuiz() {
+
+  questions = createQuestions(
+    Number(get("questionCount"))
+  );
+
+  current = 0;
+  score = 0;
+
+  document.getElementById("quizArea").hidden = false;
+
+  showQuestion();
+}
+
+function showQuestion() {
+
+  answered = false;
+
+  const question = questions[current];
+
+  document.getElementById("questionNumber").textContent =
+    "第 " + (current + 1) + " / " +
+    questions.length + " 題";
+
+  document.getElementById("progressBar").style.width =
+    (current / questions.length * 100) + "%";
+
+  document.getElementById("feedback").textContent = "";
+
+  document.getElementById("nextButton").disabled = true;
+  document.getElementById("playButton").disabled = false;
+
+  document.getElementById("score").textContent =
+    "目前答對：" + score + " 題";
+
+  const options =
+    document.getElementById("quizOptions");
+
+  options.replaceChildren();
+
+  question.options.forEach(word => {
+
+    const button = document.createElement("button");
+
+    button.textContent = word[0] + " " + word[1];
+
+    button.onclick = () => checkAnswer(word);
+
+    options.appendChild(button);
+  });
+}
+
+function playQuestion() {
+
+  if (current < questions.length) {
+    speak(questions[current].answer[0]);
+  }
+}
+
+function checkAnswer(word) {
+
+  if (answered) return;
+
+  answered = true;
+
+  const answer = questions[current].answer;
+
+  const feedback =
+    document.getElementById("feedback");
+
+  if (word[0] === answer[0]) {
+
+    score++;
+
+    feedback.textContent =
+      "答對了！" + answer.join(" ");
+
+    feedback.className = "correct";
+
+  } else {
+
+    feedback.textContent =
+      "再加油！正確答案：" + answer.join(" ");
+
+    feedback.className = "wrong";
+  }
+
+  document.querySelectorAll("#quizOptions button")
+    .forEach(button => button.disabled = true);
+
+  document.getElementById("score").textContent =
+    "目前答對：" + score + " 題";
+
+  document.getElementById("nextButton").disabled = false;
+}
+
+function nextQuestion() {
+
+  if (!answered) return;
+
+  current++;
+
+  if (current >= questions.length) {
+
+    document.getElementById("questionNumber").textContent =
+      "測驗完成！";
+
+    document.getElementById("progressBar").style.width =
+      "100%";
+
+    document.getElementById("quizOptions")
+      .replaceChildren();
+
+    document.getElementById("feedback").textContent =
+      "正確率：" +
+      Math.round(score / questions.length * 100) + "%";
+
+    document.getElementById("feedback").className =
+      "correct";
+
+    document.getElementById("score").textContent =
+      "答對 " + score + " / " + questions.length + " 題";
+
+    document.getElementById("nextButton").disabled = true;
+    document.getElementById("playButton").disabled = true;
+
+    return;
+  }
+
+  showQuestion();
+}
+
+function generateWorksheet() {
+
+  const worksheetQuestions = createQuestions(
+    Number(get("questionCount"))
+  );
+
+  const area = document.getElementById("printArea");
+
+  area.replaceChildren();
+
+  function add(tag, text, parent = area) {
+
+    const element = document.createElement(tag);
+
+    element.textContent = text;
+
+    parent.appendChild(element);
+
+    return element;
+  }
+
+  add("h1", "華語發音聽辨練習工作單");
+
+  add("p", "姓名：____________ 日期：____________");
+
+  add("p", "學習者程度：" + get("level"));
+
+  add("p", "練習主題：" + get("category"));
+
+  add("h2", "一、聽音辨別");
+
+  add("p", "請聽老師朗讀，圈選正確答案。");
+
+  worksheetQuestions.forEach((question, i) => {
+
+    add(
+      "p",
+      (i + 1) + ".　" +
+      question.options.map((word, j) =>
+        "(" + String.fromCharCode(65 + j) + ") " +
+        word.join(" ")
+      ).join("　　")
+    );
+  });
+
+  add("h2", "二、跟讀練習");
+
+  groups[get("category")].pairs.forEach(pair => {
+
+    add(
+      "p",
+      pair.map(word => word.join(" ")).join("　／　")
+    );
+  });
+
+  const answers = document.createElement("section");
+
+  answers.className = "answer-page";
+
+  area.appendChild(answers);
+
+  add("h1", "教師用答案", answers);
+
+  add(
+    "p",
+    "請依照以下順序朗讀目標字詞，每題可朗讀兩次。",
+    answers
+  );
+
+  worksheetQuestions.forEach((question, i) => {
+
+    const index = question.options.findIndex(
+      word => word[0] === question.answer[0]
+    );
+
+    add(
+      "p",
+      (i + 1) + ". " +
+      String.fromCharCode(65 + index) +
+      "　" + question.answer.join(" "),
+      answers
+    );
+  });
+
+  window.print();
+}
+
+if ("speechSynthesis" in window) {
+
+  loadVoices();
+
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+loadGroup();
+
+</script>
+
+</body>
+</html>
