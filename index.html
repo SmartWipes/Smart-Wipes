@@ -1,13 +1,138 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 輔助華語備課系統</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 華語智慧備課系統</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+}
+header {
+  background: #24594c;
+  color: white;
+  padding: 45px 20px;
+  text-align: center;
+}
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 25px;
+  box-shadow: 0 4px 15px #00000012;
+}
+.card h3 { color: #24594c; }
+.card p { color: #64756e; line-height: 1.7; }
+.card a {
+  display: inline-block;
+  background: #24594c;
+  color: white;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+.card a:hover { background: #397b68; }
+.pending {
+  display: inline-block;
+  background: #eeeeee;
+  color: #777777;
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #64756e;
+}
+</style>
 </head>
 <body>
-  <h1>AI 輔助華語備課系統</h1>
-  <p>歡迎使用！這個網站提供華語教師備課所需的教學工具。</p>
-  <p>教學工具建置中。</p>
+
+<header>
+<h1>AI 華語智慧備課系統</h1>
+<p>讓備課更簡單，讓教學更有效。</p>
+<p>智慧備課・教材設計・教學創新</p>
+</header>
+
+<main>
+<h2>基礎備課工具</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>📚 生詞簡報製作提示詞生成器</h3>
+<p>依照學習者程度，快速設計生詞教學簡報提示詞。</p>
+<a href="vocabulary.html">開始使用 →</a>
+</div>
+
+<div class="card">
+<h3>📝 語法點簡報製作提示詞生成器</h3>
+<p>設計語法解釋、例句及課堂練習。</p>
+<span class="pending">建置中</span>
+</div>
+
+<div class="card">
+<h3>🎨 生詞示意表徵圖／影片生成器</h3>
+<p>設計生詞圖片與影片教學素材。</p>
+<span class="pending">建置中</span>
+</div>
+
+<div class="card">
+<h3>📖 教材比對資料庫</h3>
+<p>查詢教材內容與華語能力等級。</p>
+<span class="pending">建置中</span>
+</div>
+
+<div class="card">
+<h3>🤝 資訊差工作單生成器</h3>
+<p>設計學生互動與口語溝通活動。</p>
+<span class="pending">建置中</span>
+</div>
+
+</div>
+
+<h2>自創教學工具</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>🎤 華語發音練習生成器</h3>
+<p>針對容易混淆的華語語音設計練習。</p>
+<span class="pending">建置中</span>
+</div>
+
+<div class="card">
+<h3>✏️ 華語語法偏誤分析工具</h3>
+<p>協助教師分析學生的語法錯誤。</p>
+<span class="pending">建置中</span>
+</div>
+
+<div class="card">
+<h3>📑 分級閱讀練習生成器</h3>
+<p>依照學生程度設計閱讀理解活動。</p>
+<span class="pending">建置中</span>
+</div>
+
+</div>
+</main>
+
+<footer>
+AI 華語智慧備課系統 ｜ 華語教學輔助平台
+</footer>
+
 </body>
 </html>
