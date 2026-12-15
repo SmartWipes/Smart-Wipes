@@ -2,136 +2,799 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>AI 華語智慧備課系統</title>
+
 <style>
-* { box-sizing: border-box; }
+
+:root {
+  --primary: #24594c;
+  --secondary: #397b68;
+  --background: #eef4f1;
+  --text: #243c35;
+  --muted: #687e75;
+  --border: #d5e3dc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: "Microsoft JhengHei", sans-serif;
-  background: #eef4f1;
-  color: #243c35;
+  font-family: "Microsoft JhengHei",
+    "PingFang TC", sans-serif;
+  background: var(--background);
+  color: var(--text);
+  line-height: 1.7;
 }
-header {
-  background: #24594c;
+
+nav {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+  padding: 18px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+.hero {
+  background: linear-gradient(
+    135deg,
+    #193f35,
+    #397b68
+  );
   color: white;
-  padding: 45px 20px;
+  padding: 75px 24px;
   text-align: center;
 }
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 25px;
+
+.hero-tag {
+  display: inline-block;
+  border: 1px solid #ffffff55;
+  background: #ffffff15;
+  padding: 7px 18px;
+  border-radius: 30px;
+  font-size: 14px;
+  letter-spacing: 2px;
 }
+
+.hero h1 {
+  font-size: clamp(30px, 5vw, 52px);
+  letter-spacing: 2px;
+  margin: 22px 0 12px;
+}
+
+.hero h2 {
+  font-size: 18px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  color: #d5e9df;
+}
+
+.hero p {
+  max-width: 720px;
+  margin: 24px auto;
+  color: #e3f0e9;
+  font-size: 16px;
+}
+
+.hero-button {
+  display: inline-block;
+  background: white;
+  color: var(--primary);
+  padding: 13px 30px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+  margin-top: 10px;
+  transition: 0.2s;
+}
+
+.hero-button:hover {
+  background: #dcece4;
+  transform: translateY(-2px);
+}
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 35px 24px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  margin-bottom: 40px;
+  padding: 24px 10px;
+  box-shadow: 0 4px 20px #00000006;
+}
+
+.stat {
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+
+.stat:last-child {
+  border-right: none;
+}
+
+.stat-number {
+  color: var(--primary);
+  font-size: 38px;
+  font-weight: bold;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.section-heading {
+  margin-top: 40px;
+  margin-bottom: 25px;
+}
+
+.section-heading h2 {
+  font-size: 27px;
+  color: var(--primary);
+  margin-bottom: 5px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  margin-top: 0;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns:
+    repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px #00000005;
+  transition: 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px #24594c15;
+  border-color: #8eb9a7;
+}
+
+.card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  background: #e3eee8;
+  border-radius: 14px;
+  font-size: 29px;
+  margin-bottom: 16px;
+}
+
+.card-number {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.card h3 {
+  color: var(--primary);
+  font-size: 20px;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.card p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 18px;
+  flex-grow: 1;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+
+.tag {
+  background: #eef4f1;
+  color: #397b68;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.card-button {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--primary);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.card-button:hover {
+  background: var(--secondary);
+}
+
+.original {
+  border-top: 4px solid var(--secondary);
+}
+
+.workflow {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 30px;
+  margin-top: 50px;
+}
+
+.workflow h2 {
+  color: var(--primary);
+  margin-top: 0;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(170px, 1fr));
   gap: 20px;
 }
-.card {
-  background: white;
-  border-radius: 15px;
-  padding: 25px;
-  box-shadow: 0 4px 15px #00000012;
+
+.step {
+  padding: 18px;
+  background: #f4f8f5;
+  border-radius: 12px;
 }
-.card h3 { color: #24594c; }
-.card p { color: #64756e; line-height: 1.7; }
-.card a {
-  display: inline-block;
-  background: #24594c;
+
+.step-number {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--primary);
   color: white;
-  text-decoration: none;
-  padding: 10px 18px;
-  border-radius: 8px;
+  border-radius: 50%;
+  font-weight: bold;
 }
-.card a:hover { background: #397b68; }
-.pending {
-  display: inline-block;
-  background: #eeeeee;
-  color: #777777;
-  padding: 10px 18px;
-  border-radius: 8px;
+
+.step h3 {
+  color: var(--primary);
+  font-size: 17px;
 }
-footer {
-  text-align: center;
+
+.step p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.about {
+  margin-top: 35px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
   padding: 30px;
-  color: #64756e;
 }
+
+.about h2 {
+  color: var(--primary);
+  margin-top: 0;
+}
+
+.about p {
+  color: var(--muted);
+}
+
+footer {
+  background: #193f35;
+  color: #dcebe4;
+  padding: 35px 20px;
+  text-align: center;
+  margin-top: 35px;
+  font-size: 14px;
+}
+
+footer strong {
+  color: white;
+  font-size: 18px;
+}
+
+footer a {
+  color: #dcebe4;
+}
+
+@media (max-width: 600px) {
+
+  nav {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-links {
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .hero {
+    padding: 50px 20px;
+  }
+
+  .container {
+    padding: 24px 16px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-number {
+    font-size: 30px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+  }
+
+  .workflow, .about {
+    padding: 20px;
+  }
+}
+
 </style>
 </head>
+
 <body>
 
-<header>
+<nav>
+
+<div class="logo">
+  🌿 AI 華語智慧備課系統
+</div>
+
+<div class="nav-links">
+  <a href="#basic">基礎工具</a>
+  <a href="#original">自創工具</a>
+  <a href="#workflow">使用流程</a>
+  <a href="#about">關於系統</a>
+</div>
+
+</nav>
+
+<header class="hero">
+
+<div class="hero-tag">
+AI × 華語教學 × 智慧備課
+</div>
+
 <h1>AI 華語智慧備課系統</h1>
-<p>讓備課更簡單，讓教學更有效。</p>
-<p>智慧備課・教材設計・教學創新</p>
+
+<h2>AI-Assisted Mandarin Teaching Toolkit</h2>
+
+<p>
+整合人工智慧輔助備課、教材設計、語音教學、
+語法偏誤分析及閱讀理解活動，
+協助華語教師提升備課效率，
+打造更具互動性與適切性的華語課堂。
+</p>
+
+<a href="#basic" class="hero-button">
+開始探索教學工具 →
+</a>
+
 </header>
 
-<main>
-<h2>基礎備課工具</h2>
+<main class="container">
+
+<div class="stats">
+
+<div class="stat">
+<div class="stat-number">8</div>
+<div class="stat-label">整合教學工具</div>
+</div>
+
+<div class="stat">
+<div class="stat-number">5</div>
+<div class="stat-label">基礎必備工具</div>
+</div>
+
+<div class="stat">
+<div class="stat-number">3</div>
+<div class="stat-label">自創特色工具</div>
+</div>
+
+</div>
+
+<section id="basic">
+
+<div class="section-heading">
+
+<h2>01｜基礎必備工具</h2>
+
+<p>
+從生詞、語法、視覺素材到教材比對與溝通活動，
+提供華語教師多元的備課支援。
+</p>
+
+</div>
 
 <div class="grid">
 
-<div class="card">
-<h3>📚 生詞簡報製作提示詞生成器</h3>
-<p>依照學習者程度，快速設計生詞教學簡報提示詞。</p>
-<a href="vocabulary.html">開始使用 →</a>
+<!-- 工具一 -->
+
+<article class="card">
+
+<div class="card-icon">📚</div>
+
+<div class="card-number">TOOL 01</div>
+
+<h3>生詞簡報製作提示詞生成器</h3>
+
+<p>
+依照學習者程度與目標生詞，
+生成包含詞義、拼音、例句及課堂練習的簡報製作提示詞。
+</p>
+
+<div class="tags">
+<span class="tag">生詞教學</span>
+<span class="tag">AI 提示詞</span>
+<span class="tag">簡報設計</span>
 </div>
 
-<div class="card">
-<h3>📝 語法點簡報製作提示詞生成器</h3>
-<p>設計語法解釋、例句及課堂練習。</p>
-<span class="pending">建置中</span>
+<a class="card-button" href="vocabulary.html">
+開始使用 →
+</a>
+
+</article>
+
+<!-- 工具二 -->
+
+<article class="card">
+
+<div class="card-icon">📝</div>
+
+<div class="card-number">TOOL 02</div>
+
+<h3>語法點簡報製作提示詞生成器</h3>
+
+<p>
+依照目標語法、教學方法與學生程度，
+設計語法解釋、情境例句及課堂練習。
+</p>
+
+<div class="tags">
+<span class="tag">語法教學</span>
+<span class="tag">教學法</span>
+<span class="tag">AI 提示詞</span>
 </div>
 
-<div class="card">
-<h3>🎨 生詞示意表徵圖／影片生成器</h3>
-<p>設計生詞圖片與影片教學素材。</p>
-<span class="pending">建置中</span>
+<a class="card-button" href="grammar.html">
+開始使用 →
+</a>
+
+</article>
+
+<!-- 工具三 -->
+
+<article class="card">
+
+<div class="card-icon">🎨</div>
+
+<div class="card-number">TOOL 03</div>
+
+<h3>生詞示意表徵圖／影片生成器</h3>
+
+<p>
+生成適合華語教學的圖片與影片提示詞，
+透過視覺化情境幫助學生理解詞義。
+</p>
+
+<div class="tags">
+<span class="tag">視覺化教學</span>
+<span class="tag">圖片提示詞</span>
+<span class="tag">影片提示詞</span>
 </div>
 
-<div class="card">
-<h3>📖 教材比對資料庫</h3>
-<p>查詢教材內容與華語能力等級。</p>
-<span class="pending">建置中</span>
+<a class="card-button" href="visual.html">
+開始使用 →
+</a>
+
+</article>
+
+<!-- 工具四 -->
+
+<article class="card">
+
+<div class="card-icon">📖</div>
+
+<div class="card-number">TOOL 04</div>
+
+<h3>教材比對資料庫</h3>
+
+<p>
+整合官方華語能力分級查詢資源，
+提供教材比對紀錄、詞表比較與 CSV 匯出功能。
+</p>
+
+<div class="tags">
+<span class="tag">TBCL</span>
+<span class="tag">教材分析</span>
+<span class="tag">詞表比對</span>
 </div>
 
-<div class="card">
-<h3>🤝 資訊差工作單生成器</h3>
-<p>設計學生互動與口語溝通活動。</p>
-<span class="pending">建置中</span>
+<a class="card-button" href="textbook.html">
+開始使用 →
+</a>
+
+</article>
+
+<!-- 工具五 -->
+
+<article class="card">
+
+<div class="card-icon">🤝</div>
+
+<div class="card-number">TOOL 05</div>
+
+<h3>Information Gap 資訊差工作單生成器</h3>
+
+<p>
+自動生成學生 A、學生 B 的互補資訊工作單，
+透過問答與資訊交換促進真實的華語溝通。
+</p>
+
+<div class="tags">
+<span class="tag">任務導向教學</span>
+<span class="tag">口語互動</span>
+<span class="tag">工作單</span>
 </div>
+
+<a class="card-button" href="information-gap.html">
+開始使用 →
+</a>
+
+</article>
 
 </div>
 
-<h2>自創教學工具</h2>
+</section>
+
+<section id="original">
+
+<div class="section-heading">
+
+<h2>02｜自創特色工具</h2>
+
+<p>
+針對第二語言華語學習者的實際學習需求，
+設計語音、語法與閱讀三項延伸教學工具。
+</p>
+
+</div>
 
 <div class="grid">
 
-<div class="card">
-<h3>🎤 華語發音練習生成器</h3>
-<p>針對容易混淆的華語語音設計練習。</p>
-<span class="pending">建置中</span>
+<!-- 工具六 -->
+
+<article class="card original">
+
+<div class="card-icon">🎤</div>
+
+<div class="card-number">ORIGINAL TOOL A</div>
+
+<h3>華語發音與最小對立練習生成器</h3>
+
+<p>
+提供前後鼻音、聲母及聲調辨別練習，
+結合語音播放、聽辨測驗與教師用工作單。
+</p>
+
+<div class="tags">
+<span class="tag">語音教學</span>
+<span class="tag">最小對立詞</span>
+<span class="tag">聽辨測驗</span>
 </div>
 
-<div class="card">
-<h3>✏️ 華語語法偏誤分析工具</h3>
-<p>協助教師分析學生的語法錯誤。</p>
-<span class="pending">建置中</span>
+<a class="card-button" href="pronunciation.html">
+開始使用 →
+</a>
+
+</article>
+
+<!-- 工具七 -->
+
+<article class="card original">
+
+<div class="card-icon">✏️</div>
+
+<div class="card-number">ORIGINAL TOOL B</div>
+
+<h3>華語語法偏誤分析與練習生成器</h3>
+
+<p>
+透過常見偏誤範例比對及 AI 分析提示詞，
+提供修正建議、語法說明與補救教學練習。
+</p>
+
+<div class="tags">
+<span class="tag">偏誤分析</span>
+<span class="tag">補救教學</span>
+<span class="tag">語法練習</span>
 </div>
 
-<div class="card">
-<h3>📑 分級閱讀練習生成器</h3>
-<p>依照學生程度設計閱讀理解活動。</p>
-<span class="pending">建置中</span>
+<a class="card-button" href="correction.html">
+開始使用 →
+</a>
+
+</article>
+
+<!-- 工具八 -->
+
+<article class="card original">
+
+<div class="card-icon">📑</div>
+
+<div class="card-number">ORIGINAL TOOL C</div>
+
+<h3>分級閱讀與理解測驗生成器</h3>
+
+<p>
+提供分級閱讀教材、理解測驗及自動評分，
+並支援客製化 AI 閱讀教材提示詞與工作單列印。
+</p>
+
+<div class="tags">
+<span class="tag">分級閱讀</span>
+<span class="tag">理解測驗</span>
+<span class="tag">自動評分</span>
+</div>
+
+<a class="card-button" href="reading.html">
+開始使用 →
+</a>
+
+</article>
+
+</div>
+
+</section>
+
+<section class="workflow" id="workflow">
+
+<h2>03｜智慧備課使用流程</h2>
+
+<div class="steps">
+
+<div class="step">
+<div class="step-number">1</div>
+<h3>分析學習需求</h3>
+<p>
+確認學生的語言程度、學習背景及教學目標。
+</p>
+</div>
+
+<div class="step">
+<div class="step-number">2</div>
+<h3>選擇教學工具</h3>
+<p>
+依照生詞、語法、語音或閱讀需求選擇工具。
+</p>
+</div>
+
+<div class="step">
+<div class="step-number">3</div>
+<h3>生成教學素材</h3>
+<p>
+產生提示詞、教學活動、練習或工作單。
+</p>
+</div>
+
+<div class="step">
+<div class="step-number">4</div>
+<h3>教師檢核與應用</h3>
+<p>
+確認教材正確性及適切性，再應用於華語課堂。
+</p>
 </div>
 
 </div>
+
+</section>
+
+<section class="about" id="about">
+
+<h2>04｜關於本系統</h2>
+
+<p>
+本系統以第二語言華語教學為核心，
+結合人工智慧輔助備課與網頁互動技術，
+提供教師從教材準備、課堂活動設計到學習評量的支援。
+</p>
+
+<p>
+設計理念強調以學習者為中心，
+重視語言的實際使用、個別學習差異、
+溝通能力及教學素材的適切性。
+</p>
+
+<p>
+本系統包含五項基礎備課工具及三項自創特色工具。
+部分功能可直接於網頁執行，
+部分功能透過提示詞與外部 AI 平台協作完成。
+</p>
+
+<p>
+人工智慧是教師的輔助工具，而非教師的替代者。
+所有生成內容仍須經過教師的專業判斷、
+檢核及調整後，方可應用於實際教學。
+</p>
+
+</section>
+
 </main>
 
 <footer>
-AI 華語智慧備課系統 ｜ 華語教學輔助平台
+
+<strong>AI 華語智慧備課系統</strong>
+
+<p>多媒體與華語教學｜期末專題作品</p>
+
+<p>AI-Assisted Mandarin Teaching Toolkit</p>
+
+<p>2026 · 華語教學創新設計</p>
+
+<a href="#">↑ 返回頁首</a>
+
 </footer>
 
 </body>
