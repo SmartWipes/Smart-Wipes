@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>語法點簡報製作提示詞生成器</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+h1 {
+  color: #24594c;
+  font-size: 26px;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+textarea, select, input[type="text"], input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 100px;
+}
+
+.options label {
+  font-weight: normal;
+  margin-top: 10px;
+}
+
+button {
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 15px 5px 5px 0;
+}
+
+button:hover {
+  background: #397b68;
+}
+
+#result {
+  min-height: 380px;
+}
+
+a {
+  color: #24594c;
+}
+
+.note {
+  background: #eef4f1;
+  padding: 15px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>📝 語法點簡報製作提示詞生成器</h1>
+
+<p>結合華語教學理論與學習者需求，快速設計語法教學簡報。</p>
+
+<label for="grammar">一、目標語法點</label>
+<textarea id="grammar" placeholder="例如：了、把字句、比字句、V起來、沒與不的差別"></textarea>
+
+<label for="level">二、學習者程度</label>
+<select id="level">
+<option>初級 A1</option>
+<option>初級 A2</option>
+<option>中級 B1</option>
+<option>中高級 B2</option>
+<option>高級 C1</option>
+<option>精熟級 C2</option>
+</select>
+
+<label for="book">三、教材與課次（選填）</label>
+<input type="text" id="book" placeholder="例如：當代中文課程第一冊第四課">
+
+<label for="background">四、學習者背景（選填）</label>
+<textarea id="background" placeholder="例如：越南籍成人學生，已學過基本句型，但容易混淆語序。"></textarea>
+
+<label for="method">五、教學方法</label>
+<select id="method">
+<option>PPP 教學法（呈現、練習、產出）</option>
+<option>情境教學法</option>
+<option>任務導向教學法</option>
+<option>溝通式教學法</option>
+<option>歸納式教學法</option>
+<option>演繹式教學法</option>
+</select>
+
+<label for="language">六、解釋語言</label>
+<select id="language">
+<option>繁體中文</option>
+<option>繁體中文＋英文</option>
+<option>繁體中文＋越南語</option>
+<option>繁體中文＋日文</option>
+</select>
+
+<label for="time">七、教學時間（分鐘）</label>
+<input type="number" id="time" min="1" max="180" value="15">
+
+<label>八、簡報內容</label>
+
+<div class="options">
+
+<label>
+<input type="checkbox" value="語法意義與使用功能" checked>
+語法意義與使用功能
+</label>
+
+<label>
+<input type="checkbox" value="語法結構與句型公式" checked>
+語法結構與句型公式
+</label>
+
+<label>
+<input type="checkbox" value="生活化情境與例句" checked>
+生活化情境與例句
+</label>
+
+<label>
+<input type="checkbox" value="相似語法比較">
+相似語法比較
+</label>
+
+<label>
+<input type="checkbox" value="常見偏誤分析與修正" checked>
+常見偏誤分析與修正
+</label>
+
+<label>
+<input type="checkbox" value="圖片與情境設計建議">
+圖片與情境設計建議
+</label>
+
+<label>
+<input type="checkbox" value="機械式與有意義練習" checked>
+機械式與有意義練習
+</label>
+
+<label>
+<input type="checkbox" value="溝通式活動與口語任務" checked>
+溝通式活動與口語任務
+</label>
+
+<label>
+<input type="checkbox" value="課後評量與教師用答案" checked>
+課後評量與教師用答案
+</label>
+
+</div>
+
+<button onclick="generate()">生成提示詞</button>
+<button onclick="copyResult()">複製提示詞</button>
+<button onclick="location.reload()">重新設定</button>
+
+<label for="result">生成結果</label>
+
+<textarea id="result" readonly placeholder="生成的語法教學提示詞將顯示在這裡"></textarea>
+
+<p id="status" aria-live="polite"></p>
+
+<div class="note">
+<strong>使用說明：</strong><br>
+1. 輸入目標語法及學習者資訊。<br>
+2. 選擇適合的教學方法與簡報內容。<br>
+3. 點擊生成並複製提示詞。<br>
+4. 將提示詞貼至 ChatGPT 或 Gemini。<br>
+5. 教師確認內容正確後，再製作教學簡報。
+</div>
+
+</div>
+
+<script>
+
+function generate() {
+
+  const grammar = document.getElementById("grammar").value.trim();
+  const level = document.getElementById("level").value;
+  const book = document.getElementById("book").value.trim();
+  const background = document.getElementById("background").value.trim();
+  const method = document.getElementById("method").value;
+  const language = document.getElementById("language").value;
+  const time = Number(document.getElementById("time").value);
+
+  const options = Array.from(
+    document.querySelectorAll('input[type="checkbox"]:checked')
+  ).map(item => item.value);
+
+  if (!grammar) {
+    alert("請先輸入目標語法點！");
+    return;
+  }
+
+  if (!Number.isInteger(time) || time < 1 || time > 180) {
+    alert("請輸入1至180分鐘的教學時間！");
+    return;
+  }
+
+  if (options.length === 0) {
+    alert("請至少選擇一項簡報內容！");
+    return;
+  }
+
+  document.getElementById("result").value =
+`你是一位具有第二語言教學經驗的專業華語教師，請根據以下資訊設計一份語法教學簡報。
+
+【目標語法】
+${grammar}
+
+【學習者程度】
+${level}
+
+【教材與課次】
+${book || "未指定"}
+
+【學習者背景】
+${background || "未指定，請依學習者程度設計"}
+
+【教學方法】
+${method}
+
+【解釋語言】
+${language}
+
+【教學時間】
+${time}分鐘
+
+【簡報內容】
+${options.map((item, i) => (i + 1) + ". " + item).join("\n")}
+
+【教學設計要求】
+
+1. 設定具體且可觀察的學習目標。
+2. 使用符合學習者程度的繁體中文。
+3. 說明語法的形式、意義及使用情境。
+4. 例句須自然、正確且貼近日常生活。
+5. 避免使用過多超出學生程度的生詞。
+6. 依照所選教學方法安排教學流程。
+7. 教學活動應由簡單到複雜。
+8. 增加學生實際開口及使用語法的機會。
+9. 若分析偏誤，請提供錯誤句、正確句及原因。
+10. 若包含練習，請另外提供教師用答案。
+11. 各教學活動的時間總和不得超過${time}分鐘。
+12. 若教材內容未提供，不可捏造教材原文或頁碼。
+
+【輸出格式】
+
+請依照投影片順序呈現：
+
+投影片編號：
+投影片標題：
+教學內容：
+教師活動：
+學生活動：
+教學時間：
+
+最後提供完整的教學流程與教學評量建議。
+
+請直接產出可供教師製作PPT的完整內容。`;
+
+  document.getElementById("status").textContent = "提示詞已成功生成！";
+}
+
+async function copyResult() {
+
+  const result = document.getElementById("result").value;
+
+  if (!result) {
+    alert("請先生成提示詞！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(result);
+    document.getElementById("status").textContent = "已成功複製提示詞！";
+  } catch (error) {
+    document.getElementById("result").select();
+    document.getElementById("status").textContent = "請手動複製選取的文字。";
+  }
+
+}
+
+</script>
+
+</body>
+</html>
