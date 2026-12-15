@@ -1,0 +1,597 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教材比對資料庫</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+h1, h2 { color: #24594c; }
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+textarea, select, input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea { min-height: 100px; }
+
+button, .link-button {
+  display: inline-block;
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  margin: 12px 5px 5px 0;
+  text-decoration: none;
+}
+
+button:hover, .link-button:hover {
+  background: #397b68;
+}
+
+a { color: #24594c; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  border: 1px solid #d5e3dc;
+  background: #f7faf8;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.card h3 {
+  color: #24594c;
+  margin-top: 0;
+}
+
+.card p {
+  line-height: 1.7;
+  color: #64756e;
+}
+
+.note {
+  background: #eef4f1;
+  padding: 15px;
+  border-radius: 8px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+th, td {
+  border: 1px solid #d5e3dc;
+  padding: 12px;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #24594c;
+  color: white;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.delete {
+  background: #a84d4d;
+}
+
+#result {
+  min-height: 200px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>📖 教材比對資料庫</h1>
+
+<p>結合國家教育研究院華語文能力基準與教材內容，協助教師掌握詞彙、語法及教材難度。</p>
+
+<h2>一、官方華語教學資源</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>🔍 詞語分級查詢</h3>
+<p>查詢 TBCL 華語文詞表2026修訂版，確認生詞的能力等級。</p>
+<a class="link-button"
+href="https://coct.naer.edu.tw/MTSS/"
+target="_blank" rel="noopener noreferrer">
+開始查詢
+</a>
+</div>
+
+<div class="card">
+<h3>📚 華語文語料庫</h3>
+<p>查詢漢字、詞語、語法點及相關華語教學資源。</p>
+<a class="link-button"
+href="https://coct.naer.edu.tw/"
+target="_blank" rel="noopener noreferrer">
+開始查詢
+</a>
+</div>
+
+<div class="card">
+<h3>📝 教材編輯輔助系統</h3>
+<p>分析教材文本中的詞彙等級及難度分布。</p>
+<a class="link-button"
+href="https://coct.naer.edu.tw/sentedit/"
+target="_blank" rel="noopener noreferrer">
+分析教材
+</a>
+</div>
+
+<div class="card">
+<h3>🔄 詞表比較工具</h3>
+<p>比較不同教材詞表，找出共同詞彙與差異。</p>
+<a class="link-button"
+href="https://coct.naer.edu.tw/CompareWordList/"
+target="_blank" rel="noopener noreferrer">
+開始比對
+</a>
+</div>
+
+<div class="card">
+<h3>🎓 華語文能力測驗 TOCFL</h3>
+<p>查詢華語能力測驗及相關學習資源。</p>
+<a class="link-button"
+href="https://tocfl.edu.tw/"
+target="_blank" rel="noopener noreferrer">
+前往官網
+</a>
+</div>
+
+<div class="card">
+<h3>📥 官方詞表與語法表</h3>
+<p>下載國教院公布的詞表、漢字表與語法點表。</p>
+<a class="link-button"
+href="https://coct.naer.edu.tw/page.jsp?ID=41"
+target="_blank" rel="noopener noreferrer">
+下載資源
+</a>
+</div>
+
+</div>
+
+<h2>二、教材比對紀錄</h2>
+
+<label for="word">目標生詞或語法點</label>
+<input id="word" placeholder="例如：餐廳、牛肉麵、把字句">
+
+<button onclick="copyWord()">複製查詢詞語</button>
+
+<label for="book">使用教材</label>
+<select id="book">
+<option>當代中文課程第一冊</option>
+<option>當代中文課程第二冊</option>
+<option>當代中文課程第三冊</option>
+<option>當代中文課程第四冊</option>
+<option>當代中文課程第五冊</option>
+<option>當代中文課程第六冊</option>
+<option>新版實用視聽華語</option>
+<option>其他華語教材</option>
+<option>自編教材</option>
+</select>
+
+<label for="lesson">教材課次或頁碼</label>
+<input id="lesson" placeholder="例如：第四課，第50頁">
+
+<label for="type">查詢類型</label>
+<select id="type">
+<option>生詞</option>
+<option>語法點</option>
+<option>漢字</option>
+<option>閱讀文本</option>
+</select>
+
+<label for="level">學生目前程度（CEFR）</label>
+<select id="level">
+<option>A1 入門級</option>
+<option>A2 基礎級</option>
+<option>B1 進階級</option>
+<option>B2 高階級</option>
+<option>C1 流利級</option>
+<option>C2 精熟級</option>
+</select>
+
+<label for="tbcl">官方查詢結果（TBCL）</label>
+<select id="tbcl">
+<option>尚未查詢</option>
+<option>第1級</option>
+<option>第2級</option>
+<option>第3級</option>
+<option>第4級</option>
+<option>第5級</option>
+<option>第6級</option>
+<option>第7級</option>
+<option>未收錄</option>
+<option>不適用</option>
+</select>
+
+<label for="decision">教學適切性（教師判斷）</label>
+<select id="decision">
+<option>待確認</option>
+<option>符合學生程度</option>
+<option>需要補充說明</option>
+<option>需要簡化教材</option>
+<option>適合作為延伸學習</option>
+</select>
+
+<label for="notes">教材比對與教學備註</label>
+<textarea id="notes"
+placeholder="例如：學生尚未學過此詞，需搭配圖片、動作及簡單例句。"></textarea>
+
+<button onclick="addRecord()">新增比對紀錄</button>
+<button onclick="exportCSV()">下載 CSV 紀錄</button>
+
+<p id="status" aria-live="polite"></p>
+
+<h2>三、我的教材比對資料庫</h2>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>詞語／語法</th>
+<th>教材與課次</th>
+<th>學生程度</th>
+<th>TBCL</th>
+<th>教學判斷</th>
+<th>備註</th>
+<th>操作</th>
+</tr>
+</thead>
+
+<tbody id="records"></tbody>
+
+</table>
+</div>
+
+<h2>四、詞表快速比對</h2>
+
+<p>輸入兩份教材詞表，以空格、逗號、頓號或換行分隔。</p>
+
+<label for="listA">教材 A 詞表</label>
+<textarea id="listA"
+placeholder="餐廳、牛肉麵、好吃、喜歡"></textarea>
+
+<label for="listB">教材 B 詞表</label>
+<textarea id="listB"
+placeholder="餐廳、吃飯、好吃、喝茶"></textarea>
+
+<button onclick="compareLists()">開始比對詞表</button>
+
+<label for="result">詞表比對結果</label>
+<textarea id="result" readonly></textarea>
+
+<div class="note">
+<strong>資料來源與使用說明</strong>
+
+<p>官方資料來源：國家教育研究院華語文語料庫與能力基準整合應用系統。</p>
+
+<p>本工具提供官方查詢入口、教師比對紀錄及詞表比較功能。教材課次及官方分級結果須由教師查詢後輸入，不會自動推測或捏造教材資料。</p>
+
+<p>CEFR 與 TBCL 為不同的能力分級架構，請勿直接將兩者視為完全相同的等級。</p>
+
+<p>紀錄儲存在目前瀏覽器中，可下載 CSV 備份。</p>
+</div>
+
+</div>
+
+<script>
+
+const storageKey = "mandarinTextbookRecordsV1";
+
+let records = [];
+
+try {
+  records = JSON.parse(
+    localStorage.getItem(storageKey) || "[]"
+  );
+
+  if (!Array.isArray(records)) {
+    records = [];
+  }
+
+} catch (error) {
+  records = [];
+}
+
+function value(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function status(message) {
+  document.getElementById("status").textContent = message;
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(records)
+    );
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+async function copyWord() {
+
+  const word = value("word");
+
+  if (!word) {
+    alert("請先輸入查詢詞語！");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(word);
+    status("已複製，可貼至官方查詢系統。");
+  } catch (error) {
+    document.getElementById("word").select();
+    status("請手動複製選取的詞語。");
+  }
+}
+
+function addRecord() {
+
+  if (!value("word")) {
+    alert("請先輸入目標生詞或語法點！");
+    return;
+  }
+
+  records.push({
+    word: value("word"),
+    book: value("book"),
+    lesson: value("lesson"),
+    type: value("type"),
+    level: value("level"),
+    tbcl: value("tbcl"),
+    decision: value("decision"),
+    notes: value("notes")
+  });
+
+  const saved = saveRecords();
+
+  renderRecords();
+
+  status(saved
+    ? "教材比對紀錄已儲存！"
+    : "已新增紀錄，但瀏覽器無法儲存，請下載CSV備份。");
+
+  document.getElementById("word").value = "";
+  document.getElementById("notes").value = "";
+}
+
+function renderRecords() {
+
+  const tbody = document.getElementById("records");
+
+  tbody.replaceChildren();
+
+  if (records.length === 0) {
+
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+
+    cell.colSpan = 7;
+    cell.textContent = "目前尚無比對紀錄。";
+
+    return;
+  }
+
+  records.forEach((record, index) => {
+
+    const row = tbody.insertRow();
+
+    const fields = [
+      record.word + "（" + record.type + "）",
+      record.book + " " + record.lesson,
+      record.level,
+      record.tbcl,
+      record.decision,
+      record.notes
+    ];
+
+    fields.forEach(field => {
+      row.insertCell().textContent = field;
+    });
+
+    const cell = row.insertCell();
+
+    const button = document.createElement("button");
+
+    button.textContent = "刪除";
+    button.className = "delete";
+
+    button.onclick = () => {
+
+      if (!confirm("確定刪除此筆紀錄？")) {
+        return;
+      }
+
+      records.splice(index, 1);
+
+      const saved = saveRecords();
+
+      renderRecords();
+
+      status(saved
+        ? "紀錄已刪除。"
+        : "已從畫面刪除，但無法更新瀏覽器儲存。");
+    };
+
+    cell.appendChild(button);
+  });
+}
+
+function splitWords(text) {
+
+  return [...new Set(
+    text.split(/[\s、，,；;]+/)
+      .map(word => word.trim())
+      .filter(Boolean)
+  )];
+}
+
+function compareLists() {
+
+  const a = splitWords(value("listA"));
+  const b = splitWords(value("listB"));
+
+  if (!a.length || !b.length) {
+    alert("請輸入兩份教材詞表！");
+    return;
+  }
+
+  const common = a.filter(word => b.includes(word));
+
+  const onlyA = a.filter(word => !b.includes(word));
+
+  const onlyB = b.filter(word => !a.includes(word));
+
+  const total = new Set([...a, ...b]).size;
+
+  const overlap = (common.length / total * 100).toFixed(1);
+
+  document.getElementById("result").value =
+`【教材詞表比對結果】
+
+教材 A：${a.length} 個不重複詞語
+教材 B：${b.length} 個不重複詞語
+
+共同詞語：${common.length} 個
+${common.join("、") || "無"}
+
+僅教材 A 出現：${onlyA.length} 個
+${onlyA.join("、") || "無"}
+
+僅教材 B 出現：${onlyB.length} 個
+${onlyB.join("、") || "無"}
+
+詞語重疊率：${overlap}%
+計算方式：共同詞語數 ÷ 兩份詞表聯集詞語數 × 100%
+
+教學建議：
+共同詞語可作為複習及銜接教材。
+不同詞語可作為補充學習內容。
+實際難度仍須參考官方分級結果。`;
+}
+
+function csvCell(text) {
+
+  let str = String(text ?? "");
+
+  if (/^[\s]*[=+\-@]/.test(str)) {
+    str = "'" + str;
+  }
+
+  return '"' + str.replace(/"/g, '""') + '"';
+}
+
+function exportCSV() {
+
+  if (!records.length) {
+    alert("目前沒有可下載的紀錄！");
+    return;
+  }
+
+  const headers = [
+    "目標詞語",
+    "教材",
+    "課次",
+    "類型",
+    "學生程度",
+    "TBCL等級",
+    "教學判斷",
+    "備註"
+  ];
+
+  const rows = records.map(r => [
+    r.word, r.book, r.lesson, r.type,
+    r.level, r.tbcl, r.decision, r.notes
+  ]);
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(csvCell).join(","))
+    .join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    {type: "text/csv;charset=utf-8;"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "華語教材比對紀錄.csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+renderRecords();
+
+</script>
+
+</body>
+</html>
