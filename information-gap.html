@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Gap 資訊差工作單生成器</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+h1, h2, h3 {
+  color: #24594c;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+textarea, select, input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 120px;
+}
+
+button {
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 15px 5px 5px 0;
+}
+
+button:hover {
+  background: #397b68;
+}
+
+a {
+  color: #24594c;
+}
+
+.note {
+  background: #eef4f1;
+  padding: 15px;
+  border-radius: 8px;
+  line-height: 1.8;
+  margin-top: 15px;
+}
+
+.sheet {
+  border: 2px solid #b8ccc4;
+  padding: 24px;
+  margin-top: 25px;
+  border-radius: 12px;
+  background: white;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+th, td {
+  border: 1px solid #b8ccc4;
+  padding: 14px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: #24594c;
+  color: white;
+}
+
+.blank {
+  background: #fff8dc;
+  color: #555;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+#output {
+  display: none;
+}
+
+#status {
+  color: #24594c;
+  font-weight: bold;
+}
+
+@media print {
+
+  body {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+
+  .container {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .sheet {
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 15px;
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+
+  th {
+    background: white;
+    color: black;
+  }
+
+  th, td {
+    border: 1px solid black;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  .blank {
+    background: white;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="no-print">
+
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>🤝 Information Gap 資訊差工作單生成器</h1>
+
+<p>透過不同的資訊分配，讓學生必須使用華語互相提問、回答與交換資訊，完成真實的溝通任務。</p>
+
+<label for="topic">一、教學主題</label>
+
+<select id="topic" onchange="loadExample()">
+
+<option value="restaurant">餐廳點餐</option>
+<option value="schedule">課程時間表</option>
+<option value="shopping">購物與價格</option>
+<option value="travel">交通與旅遊</option>
+<option value="daily">日常生活</option>
+<option value="profile">人物介紹</option>
+<option value="custom">自訂教學主題</option>
+
+</select>
+
+<label for="title">二、活動名稱</label>
+
+<input id="title" value="餐廳點餐資訊差活動">
+
+<label for="level">三、學習者程度</label>
+
+<select id="level">
+<option>初級 A1</option>
+<option>初級 A2</option>
+<option>中級 B1</option>
+<option>中高級 B2</option>
+<option>高級 C1</option>
+</select>
+
+<label for="goal">四、教學目標</label>
+
+<textarea id="goal">學生能使用華語詢問餐點名稱、價格及飲料資訊。</textarea>
+
+<label for="grammar">五、目標句型</label>
+
+<textarea id="grammar">這個多少錢？
+你想吃什麼？
+你想喝什麼？</textarea>
+
+<label for="duration">六、活動時間</label>
+
+<select id="duration">
+<option>5 分鐘</option>
+<option selected>10 分鐘</option>
+<option>15 分鐘</option>
+<option>20 分鐘</option>
+</select>
+
+<label for="data">七、工作單資料</label>
+
+<p>第一行輸入欄位名稱，第二行開始輸入資料，每個欄位使用逗號分隔。第一欄將保留為共同資訊。</p>
+
+<textarea id="data"></textarea>
+
+<label for="difficulty">八、資訊差難度</label>
+
+<select id="difficulty">
+<option value="easy">簡單：固定交替分配資訊</option>
+<option value="normal">一般：隨機分配資訊</option>
+</select>
+
+<button onclick="generate()">生成 A／B 工作單</button>
+
+<button onclick="printSheets()">列印工作單／儲存 PDF</button>
+
+<button onclick="loadExample()">載入主題範例</button>
+
+<p id="status" aria-live="polite"></p>
+
+<div class="note">
+
+<strong>活動進行方式：</strong>
+
+<ol>
+<li>將學生分成兩人一組。</li>
+<li>分別發給學生 A 與學生 B 不同的工作單。</li>
+<li>學生不能直接查看對方的工作單。</li>
+<li>學生必須使用目標句型互相提問與回答。</li>
+<li>完成所有空格後，由教師核對答案。</li>
+</ol>
+
+</div>
+
+</div>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+const examples = {
+
+  restaurant: {
+    title: "餐廳點餐資訊差活動",
+    goal: "學生能詢問餐點名稱、價格及飲料資訊。",
+    grammar: "套餐有什麼？\n這個套餐多少錢？\n套餐有什麼飲料？",
+    data: `套餐,餐點,飲料,價格
+A套餐,牛肉麵,紅茶,150元
+B套餐,水餃,豆漿,100元
+C套餐,炒飯,綠茶,120元
+D套餐,雞腿飯,奶茶,140元
+E套餐,滷肉飯,果汁,90元`
+  },
+
+  schedule: {
+    title: "課程時間表資訊差活動",
+    goal: "學生能詢問上課時間、課程名稱與教室。",
+    grammar: "星期一有什麼課？\n幾點上課？\n在哪裡上課？",
+    data: `日期,課程,時間,教室
+星期一,華語課,09:00,201教室
+星期二,英文課,10:00,302教室
+星期三,文化課,13:00,105教室
+星期四,聽力課,14:00,203教室
+星期五,口語課,11:00,301教室`
+  },
+
+  shopping: {
+    title: "購物與價格資訊差活動",
+    goal: "學生能詢問商品的顏色、價格及數量。",
+    grammar: "這件衣服多少錢？\n有什麼顏色？\n還有幾件？",
+    data: `商品,顏色,價格,數量
+上衣,白色,350元,5件
+褲子,黑色,600元,3件
+帽子,藍色,200元,8頂
+外套,灰色,900元,2件
+鞋子,紅色,1200元,4雙`
+  },
+
+  travel: {
+    title: "交通與旅遊資訊差活動",
+    goal: "學生能詢問交通方式、出發時間及票價。",
+    grammar: "怎麼去？\n幾點出發？\n車票多少錢？",
+    data: `目的地,交通工具,出發時間,票價
+臺北,火車,09:00,100元
+桃園,公車,10:30,30元
+臺中,高鐵,11:00,700元
+新竹,火車,14:00,120元
+高雄,高鐵,15:00,1400元`
+  },
+
+  daily: {
+    title: "日常生活資訊差活動",
+    goal: "學生能詢問他人的日常活動與時間。",
+    grammar: "你幾點起床？\n你在哪裡吃飯？\n你晚上做什麼？",
+    data: `人物,起床時間,午餐地點,晚上活動
+小明,07:00,學校,看書
+小美,08:00,餐廳,看電影
+小華,06:30,家裡,運動
+小林,07:30,學校,寫作業
+小安,08:30,公司,聽音樂`
+  },
+
+  profile: {
+    title: "人物介紹資訊差活動",
+    goal: "學生能詢問姓名、國籍、年齡及興趣。",
+    grammar: "他是哪國人？\n他今年幾歲？\n他喜歡做什麼？",
+    data: `姓名,國籍,年齡,興趣
+安娜,越南,20歲,唱歌
+大衛,美國,22歲,打球
+小美,日本,21歲,畫畫
+小林,韓國,23歲,旅行
+小明,臺灣,20歲,看書`
+  },
+
+  custom: {
+    title: "自訂資訊差活動",
+    goal: "",
+    grammar: "",
+    data: `項目,資訊一,資訊二
+項目A,內容A1,內容A2
+項目B,內容B1,內容B2`
+  }
+
+};
+
+function get(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function loadExample() {
+
+  const example = examples[get("topic")];
+
+  document.getElementById("title").value = example.title;
+  document.getElementById("goal").value = example.goal;
+  document.getElementById("grammar").value = example.grammar;
+  document.getElementById("data").value = example.data;
+
+  document.getElementById("output").style.display = "none";
+  document.getElementById("status").textContent = "";
+}
+
+function makeElement(tag, text, parent) {
+
+  const element = document.createElement(tag);
+
+  element.textContent = text;
+
+  parent.appendChild(element);
+
+  return element;
+}
+
+function createSheet(role, headers, rows, mask) {
+
+  const sheet = document.createElement("section");
+
+  sheet.className = "sheet";
+
+  const isTeacher = role === "teacher";
+
+  const roleName = isTeacher
+    ? "教師用完整答案"
+    : "學生 " + role + " 工作單";
+
+  makeElement("h2", roleName, sheet);
+
+  makeElement("h3", get("title"), sheet);
+
+  makeElement(
+    "p",
+    "學習者程度：" + get("level") +
+    "　活動時間：" + get("duration"),
+    sheet
+  );
+
+  if (!isTeacher) {
+
+    makeElement(
+      "p",
+      "姓名：________________　日期：________________",
+      sheet
+    );
+
+    makeElement(
+      "p",
+      "請使用華語詢問同伴，完成表格中的空格。不可直接查看對方的工作單。",
+      sheet
+    );
+  }
+
+  makeElement("p", "教學目標：" + get("goal"), sheet);
+
+  const wrap = document.createElement("div");
+
+  wrap.className = "table-wrap";
+
+  sheet.appendChild(wrap);
+
+  const table = document.createElement("table");
+
+  wrap.appendChild(table);
+
+  const thead = table.createTHead();
+
+  const headerRow = thead.insertRow();
+
+  headers.forEach(header => {
+    makeElement("th", header, headerRow);
+  });
+
+  const tbody = table.createTBody();
+
+  rows.forEach((row, r) => {
+
+    const tr = tbody.insertRow();
+
+    row.forEach((cell, c) => {
+
+      const td = tr.insertCell();
+
+      const hidden =
+        !isTeacher &&
+        c !== 0 &&
+        (
+          (role === "A" && mask[r][c]) ||
+          (role === "B" && !mask[r][c])
+        );
+
+      if (hidden) {
+        td.textContent = "____________";
+        td.className = "blank";
+      } else {
+        td.textContent = cell;
+      }
+    });
+  });
+
+  makeElement("h3", "句型提示", sheet);
+
+  const list = document.createElement("ol");
+
+  sheet.appendChild(list);
+
+  get("grammar")
+    .split(/\n+/)
+    .filter(Boolean)
+    .forEach(sentence => {
+      makeElement("li", sentence, list);
+    });
+
+  if (isTeacher) {
+
+    makeElement("h3", "教師評量建議", sheet);
+
+    makeElement(
+      "p",
+      "觀察學生是否主動提問、正確使用目標句型、理解同伴的回答，並完成資訊交換任務。",
+      sheet
+    );
+
+  } else {
+
+    makeElement("h3", "任務完成後", sheet);
+
+    makeElement(
+      "p",
+      "請選擇表格中的一項資訊，用完整的華語句子向全班介紹。",
+      sheet
+    );
+
+    makeElement(
+      "p",
+      "________________________________________________",
+      sheet
+    );
+  }
+
+  return sheet;
+}
+
+function generate() {
+
+  if (!get("title") || !get("goal") || !get("grammar")) {
+
+    alert("請填寫活動名稱、教學目標及目標句型！");
+
+    return;
+  }
+
+  const lines = get("data")
+    .split(/\r?\n/)
+    .filter(line => line.trim())
+    .map(line =>
+      line.split(/[,，]/).map(cell => cell.trim())
+    );
+
+  if (lines.length < 3 || lines[0].length < 3) {
+
+    alert("請至少輸入三個欄位及兩筆資料！");
+
+    return;
+  }
+
+  const headers = lines[0];
+
+  const rows = lines.slice(1);
+
+  if (
+    lines.some(row =>
+      row.length !== headers.length ||
+      row.some(cell => !cell)
+    )
+  ) {
+
+    alert("每一行的欄位數量必須相同，且不可留空！");
+
+    return;
+  }
+
+  const mask = rows.map((row, r) => {
+
+    const pattern = row.map((cell, c) => {
+
+      if (c === 0) return false;
+
+      if (get("difficulty") === "easy") {
+        return (r + c) % 2 === 0;
+      }
+
+      return Math.random() < 0.5;
+    });
+
+    const hidden = pattern.slice(1);
+
+    if (hidden.every(Boolean)) {
+      pattern[1] = false;
+    }
+
+    if (hidden.every(x => !x)) {
+      pattern[1] = true;
+    }
+
+    return pattern;
+  });
+
+  const output = document.getElementById("output");
+
+  output.replaceChildren();
+
+  output.appendChild(
+    createSheet("A", headers, rows, mask)
+  );
+
+  output.appendChild(
+    createSheet("B", headers, rows, mask)
+  );
+
+  output.appendChild(
+    createSheet("teacher", headers, rows, mask)
+  );
+
+  output.style.display = "block";
+
+  document.getElementById("status").textContent =
+    "已成功生成學生 A、學生 B 工作單及教師用答案！";
+
+  output.scrollIntoView({behavior: "smooth"});
+}
+
+function printSheets() {
+
+  if (
+    document.getElementById("output").style.display
+    !== "block"
+  ) {
+
+    alert("請先生成工作單！");
+
+    return;
+  }
+
+  window.print();
+}
+
+loadExample();
+
+</script>
+
+</body>
+</html>
