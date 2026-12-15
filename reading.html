@@ -1,0 +1,1063 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分級閱讀與理解測驗生成器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef4f1;
+  color: #243c35;
+  margin: 0;
+  padding: 24px;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #00000010;
+}
+
+h1, h2, h3 {
+  color: #24594c;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid #b8ccc4;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+textarea {
+  min-height: 100px;
+}
+
+button {
+  background: #24594c;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  margin: 12px 5px 5px 0;
+}
+
+button:hover {
+  background: #397b68;
+}
+
+a {
+  color: #24594c;
+}
+
+.note {
+  background: #eef4f1;
+  padding: 18px;
+  border-radius: 10px;
+  line-height: 1.8;
+  margin-top: 20px;
+}
+
+.reading-box {
+  background: #f7faf8;
+  border: 1px solid #b8ccc4;
+  border-radius: 12px;
+  padding: 24px;
+  line-height: 2;
+  font-size: 19px;
+  white-space: pre-wrap;
+}
+
+.question {
+  border: 1px solid #d5e3dc;
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 15px;
+}
+
+.option {
+  display: block;
+  font-weight: normal;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f5f8f6;
+  margin-top: 8px;
+  cursor: pointer;
+}
+
+.option input {
+  width: auto;
+  margin-right: 10px;
+}
+
+.correct {
+  color: #247a42;
+  font-weight: bold;
+}
+
+.wrong {
+  color: #b43c3c;
+  font-weight: bold;
+}
+
+#score {
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
+#promptResult {
+  min-height: 320px;
+}
+
+#readingArea {
+  display: none;
+}
+
+#printArea {
+  display: none;
+}
+
+@media print {
+
+  body {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+
+  .container {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #printArea {
+    display: block;
+    line-height: 1.8;
+  }
+
+  .answer-page {
+    break-before: page;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="no-print">
+
+<a href="index.html">← 返回備課首頁</a>
+
+<h1>📑 分級閱讀與理解測驗生成器</h1>
+
+<p>
+依照華語學習者的語言程度、教學主題及目標詞彙，
+協助教師設計閱讀教材與理解測驗。
+</p>
+
+<h2>一、閱讀教材設定</h2>
+
+<label for="level">學習者程度</label>
+
+<select id="level" onchange="updateLength()">
+<option value="A1">A1 入門級</option>
+<option value="A2">A2 基礎級</option>
+<option value="B1">B1 進階級</option>
+<option value="B2">B2 高階級</option>
+<option value="C1">C1 流利級</option>
+<option value="C2">C2 精熟級</option>
+</select>
+
+<label for="topic">閱讀主題</label>
+
+<select id="topic">
+<option>日常生活</option>
+<option>餐廳與飲食</option>
+<option>學校生活</option>
+<option>購物與消費</option>
+<option>交通與旅遊</option>
+<option>臺灣文化</option>
+<option>家庭與朋友</option>
+<option>環境保護</option>
+<option>科技與人工智慧</option>
+<option>社會議題</option>
+<option>自訂主題</option>
+</select>
+
+<label for="customTopic">自訂閱讀主題（選填）</label>
+
+<input id="customTopic"
+placeholder="例如：越南學生在臺灣的生活">
+
+<label for="length">文章字數</label>
+
+<select id="length">
+<option>50–100 字</option>
+<option>100–200 字</option>
+<option>200–300 字</option>
+<option>300–500 字</option>
+<option>500–800 字</option>
+<option>800–1000 字</option>
+</select>
+
+<label for="genre">文章類型</label>
+
+<select id="genre">
+<option>日常生活短文</option>
+<option>情境對話</option>
+<option>故事敘述</option>
+<option>人物介紹</option>
+<option>文化介紹</option>
+<option>說明文</option>
+<option>議論文</option>
+</select>
+
+<label for="words">目標生詞（選填）</label>
+
+<textarea id="words"
+placeholder="例如：餐廳、牛肉麵、喜歡、一起、多少錢"></textarea>
+
+<label for="grammar">目標語法（選填）</label>
+
+<textarea id="grammar"
+placeholder="例如：想＋動詞、比字句、因為……所以……"></textarea>
+
+<label for="count">理解測驗題數</label>
+
+<select id="count">
+<option value="3">3 題</option>
+<option value="5" selected>5 題</option>
+<option value="8">8 題</option>
+<option value="10">10 題</option>
+</select>
+
+<label for="questionType">測驗類型</label>
+
+<select id="questionType">
+<option>選擇題</option>
+<option>是非題</option>
+<option>簡答題</option>
+<option>混合題型</option>
+</select>
+
+<label for="support">閱讀輔助方式</label>
+
+<select id="support">
+<option>不提供拼音與翻譯</option>
+<option>提供重點生詞拼音</option>
+<option>提供生詞解釋與例句</option>
+<option>提供生詞拼音及越南語解釋</option>
+<option>提供生詞拼音及英語解釋</option>
+</select>
+
+<button onclick="generatePrompt()">
+生成 AI 閱讀教材提示詞
+</button>
+
+<button onclick="copyPrompt()">
+複製提示詞
+</button>
+
+<textarea id="promptResult" readonly
+placeholder="AI 閱讀教材提示詞將顯示於此處"></textarea>
+
+<p id="status" aria-live="polite"></p>
+
+<a href="https://chatgpt.com/"
+target="_blank" rel="noopener noreferrer">
+前往 ChatGPT 生成閱讀教材
+</a>
+
+<h2>二、內建閱讀教材與理解測驗</h2>
+
+<p>
+教師可以直接使用以下內建閱讀教材，
+讓學生閱讀文章並進行理解測驗。
+</p>
+
+<label for="sample">選擇閱讀教材</label>
+
+<select id="sample">
+<option value="a1">A1｜我的一天</option>
+<option value="a2">A2｜在臺灣吃牛肉麵</option>
+<option value="b1">B1｜我的留學生活</option>
+<option value="b2">B2｜科技與學習</option>
+</select>
+
+<button onclick="loadReading()">
+載入閱讀教材
+</button>
+
+<div id="readingArea">
+
+<h2 id="readingTitle"></h2>
+
+<p id="readingLevel"></p>
+
+<div id="readingText" class="reading-box"></div>
+
+<h3>重點生詞</h3>
+
+<div id="vocabulary" class="note"></div>
+
+<h3>閱讀理解測驗</h3>
+
+<div id="questions"></div>
+
+<button onclick="checkAnswers()">
+提交答案並評分
+</button>
+
+<button onclick="resetQuiz()">
+重新作答
+</button>
+
+<button onclick="printWorksheet()">
+列印閱讀工作單
+</button>
+
+<p id="score" aria-live="polite"></p>
+
+</div>
+
+<div class="note">
+
+<strong>教學流程建議</strong>
+
+<ol>
+<li>閱讀前：利用圖片、問題及生詞引導學生進入主題。</li>
+<li>閱讀中：引導學生找出文章重點與關鍵資訊。</li>
+<li>閱讀後：透過理解測驗確認學生是否理解文章。</li>
+<li>延伸活動：讓學生分享個人經驗或進行口語討論。</li>
+</ol>
+
+<p>
+本工具提供內建閱讀教材、理解測驗及 AI 提示詞生成功能。
+內建教材的程度為教學設計參考，並非官方分級認證。
+教師應確認 AI 生成內容的正確性及難度。
+</p>
+
+</div>
+
+</div>
+
+<div id="printArea"></div>
+
+</div>
+
+<script>
+
+const readings = {
+
+  a1: {
+
+    title: "我的一天",
+
+    level: "A1 入門級",
+
+    text:
+      "我叫小安。我是大學生。" +
+      "我每天早上七點起床，八點去學校。" +
+      "中午我和朋友一起吃飯。" +
+      "下午我學中文。" +
+      "晚上我在家看書、聽音樂。" +
+      "我每天晚上十一點睡覺。",
+
+    words: [
+      "起床 qǐchuáng：睡醒後離開床。",
+      "一起 yìqǐ：兩個人或更多人共同做一件事。",
+      "睡覺 shuìjiào：休息、睡眠。"
+    ],
+
+    questions: [
+      {
+        q: "小安是什麼人？",
+        options: ["老師","大學生","醫生","店員"],
+        answer: 1,
+        reason: "文章第一段說小安是大學生。"
+      },
+      {
+        q: "小安每天幾點起床？",
+        options: ["六點","八點","七點","九點"],
+        answer: 2,
+        reason: "小安每天早上七點起床。"
+      },
+      {
+        q: "小安中午和誰一起吃飯？",
+        options: ["朋友","媽媽","老師","哥哥"],
+        answer: 0,
+        reason: "文章說中午和朋友一起吃飯。"
+      },
+      {
+        q: "小安下午做什麼？",
+        options: ["買東西","看電影","運動","學中文"],
+        answer: 3,
+        reason: "文章說下午學中文。"
+      },
+      {
+        q: "小安晚上幾點睡覺？",
+        options: ["九點","十一點","十點","十二點"],
+        answer: 1,
+        reason: "小安每天晚上十一點睡覺。"
+      }
+    ]
+  },
+
+  a2: {
+
+    title: "在臺灣吃牛肉麵",
+
+    level: "A2 基礎級",
+
+    text:
+      "星期六，小美和朋友一起去一家餐廳吃午餐。" +
+      "這家餐廳的牛肉麵很有名，所以客人很多。" +
+      "小美點了一碗牛肉麵和一杯紅茶，" +
+      "她的朋友不吃牛肉，所以點了水餃。" +
+      "牛肉麵一碗一百五十元，紅茶一杯三十元。" +
+      "小美覺得牛肉麵很好吃，價格也不太貴。" +
+      "她希望下次可以帶家人一起來吃。",
+
+    words: [
+      "有名 yǒumíng：很多人知道。",
+      "點餐 diǎncān：選擇想吃的食物。",
+      "價格 jiàgé：購買商品需要支付的金額。",
+      "希望 xīwàng：期待某件事情發生。"
+    ],
+
+    questions: [
+      {
+        q: "小美星期六去哪裡？",
+        options: ["學校","餐廳","醫院","圖書館"],
+        answer: 1,
+        reason: "小美和朋友去餐廳吃午餐。"
+      },
+      {
+        q: "為什麼這家餐廳的客人很多？",
+        options: ["因為免費","因為很大","因為牛肉麵很有名","因為離學校很近"],
+        answer: 2,
+        reason: "文章說牛肉麵很有名，所以客人很多。"
+      },
+      {
+        q: "小美的朋友點了什麼？",
+        options: ["水餃","牛肉麵","炒飯","雞腿飯"],
+        answer: 0,
+        reason: "朋友不吃牛肉，所以點了水餃。"
+      },
+      {
+        q: "小美的午餐一共多少錢？",
+        options: ["150元","30元","120元","180元"],
+        answer: 3,
+        reason: "150元加上30元，共180元。"
+      },
+      {
+        q: "小美下次想和誰一起來？",
+        options: ["老師","家人","同事","同學"],
+        answer: 1,
+        reason: "文章最後說她希望帶家人一起來吃。"
+      }
+    ]
+  },
+
+  b1: {
+
+    title: "我的留學生活",
+
+    level: "B1 進階級",
+
+    text:
+      "來臺灣留學以前，我以為只要學會課本上的中文，" +
+      "就能順利地和臺灣人溝通。然而，真正來到臺灣以後，" +
+      "我才發現日常生活中的中文和課本不完全一樣。" +
+      "有時候，臺灣人說話的速度很快，也會使用一些我沒有學過的詞語。\n\n" +
+      "剛開始，我常常因為害怕說錯而不敢開口。" +
+      "後來，我的老師鼓勵我多和同學聊天，" +
+      "也建議我利用買東西、搭公車和點餐的機會練習中文。" +
+      "經過一段時間，我不但提高了口語能力，" +
+      "也交到了許多新朋友。\n\n" +
+      "這段經驗讓我明白，學習語言不只是記住生詞和語法，" +
+      "更重要的是在真實生活中勇敢地使用語言。",
+
+    words: [
+      "溝通 gōutōng：互相交換資訊或想法。",
+      "然而 rán'ér：表示前後內容的轉折。",
+      "鼓勵 gǔlì：給別人支持與信心。",
+      "勇敢 yǒnggǎn：面對困難而不退縮。"
+    ],
+
+    questions: [
+      {
+        q: "作者來臺灣以前有什麼想法？",
+        options: [
+          "中文完全不重要",
+          "學會課本中文就能順利溝通",
+          "臺灣人不說中文",
+          "留學不需要學習語言"
+        ],
+        answer: 1,
+        reason: "第一段說明作者原本的想法。"
+      },
+      {
+        q: "作者剛開始為什麼不敢開口？",
+        options: [
+          "不喜歡中文",
+          "沒有朋友",
+          "害怕說錯",
+          "沒有時間"
+        ],
+        answer: 2,
+        reason: "作者因為害怕說錯而不敢開口。"
+      },
+      {
+        q: "老師建議作者怎麼練習中文？",
+        options: [
+          "利用日常生活中的機會",
+          "只背生詞",
+          "不要和同學說話",
+          "只看課本"
+        ],
+        answer: 0,
+        reason: "老師建議透過購物、搭車及點餐練習。"
+      },
+      {
+        q: "作者後來有什麼改變？",
+        options: [
+          "不再學中文",
+          "回到自己的國家",
+          "變得更害怕說話",
+          "口語進步，也交到朋友"
+        ],
+        answer: 3,
+        reason: "第二段最後說明作者的進步。"
+      },
+      {
+        q: "這篇文章主要想表達什麼？",
+        options: [
+          "課本沒有任何用處",
+          "語言學習需要真實的使用與練習",
+          "留學一定很困難",
+          "只要記住語法就夠了"
+        ],
+        answer: 1,
+        reason: "最後一段強調真實生活中的語言使用。"
+      }
+    ]
+  },
+
+  b2: {
+
+    title: "科技與學習",
+
+    level: "B2 高階級",
+
+    text:
+      "隨著科技快速發展，人工智慧逐漸成為教育領域的重要工具。" +
+      "學生可以利用人工智慧查詢資料、練習語言，" +
+      "甚至獲得個人化的學習建議。" +
+      "對教師而言，科技也能協助設計教材、整理資訊，" +
+      "並減少重複性的備課工作。\n\n" +
+      "然而，科技帶來便利的同時，也可能產生新的問題。" +
+      "如果學生過度依賴人工智慧提供的答案，" +
+      "就可能減少獨立思考與解決問題的機會。" +
+      "此外，人工智慧生成的內容不一定完全正確，" +
+      "因此使用者仍然需要具備判斷與查證資訊的能力。\n\n" +
+      "我認為，教育不應該完全拒絕科技，" +
+      "也不應該毫無限制地依賴科技。" +
+      "真正重要的是建立適當的使用原則，" +
+      "讓科技成為輔助學習的工具，而不是取代思考的工具。" +
+      "只有在教師的引導與學生的主動參與之下，" +
+      "科技才能更有效地促進學習。",
+
+    words: [
+      "個人化 gèrénhuà：依照個別需求進行調整。",
+      "依賴 yīlài：需要依靠某人或某事物。",
+      "查證 cházhèng：確認資訊是否正確。",
+      "取代 qǔdài：代替原有的人或事物。",
+      "促進 cùjìn：推動事物向好的方向發展。"
+    ],
+
+    questions: [
+      {
+        q: "文章提到人工智慧對教師有什麼幫助？",
+        options: [
+          "完全取代教師",
+          "協助設計教材與減少重複工作",
+          "取消所有課程",
+          "讓教師不必確認資料"
+        ],
+        answer: 1,
+        reason: "第一段提到設計教材、整理資訊及減少備課工作。"
+      },
+      {
+        q: "過度依賴人工智慧可能造成什麼問題？",
+        options: [
+          "提高所有人的創造力",
+          "增加運動時間",
+          "減少獨立思考的機會",
+          "保證資訊正確"
+        ],
+        answer: 2,
+        reason: "第二段指出過度依賴可能減少獨立思考。"
+      },
+      {
+        q: "為什麼使用者需要具備查證能力？",
+        options: [
+          "AI生成的內容不一定正確",
+          "所有資料都不能使用",
+          "科技沒有任何功能",
+          "教師不能提供建議"
+        ],
+        answer: 0,
+        reason: "文章指出人工智慧生成的內容可能不完全正確。"
+      },
+      {
+        q: "作者對科技的態度是什麼？",
+        options: [
+          "完全反對",
+          "無條件支持",
+          "認為科技沒有影響",
+          "支持適當且有原則地使用"
+        ],
+        answer: 3,
+        reason: "作者主張建立適當的使用原則。"
+      },
+      {
+        q: "哪一句最符合文章的核心觀點？",
+        options: [
+          "科技應取代學生思考",
+          "科技應輔助學習，而非取代思考",
+          "教育不應使用科技",
+          "學生不需要教師引導"
+        ],
+        answer: 1,
+        reason: "第三段直接說明文章的核心觀點。"
+      }
+    ]
+  }
+};
+
+let currentReading = null;
+
+function get(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function add(tag, text, parent, className) {
+
+  const element = document.createElement(tag);
+
+  element.textContent = text;
+
+  if (className) {
+    element.className = className;
+  }
+
+  parent.appendChild(element);
+
+  return element;
+}
+
+function updateLength() {
+
+  const levels = {
+    A1: 0,
+    A2: 1,
+    B1: 2,
+    B2: 3,
+    C1: 4,
+    C2: 5
+  };
+
+  document.getElementById("length").selectedIndex =
+    levels[get("level")];
+}
+
+function generatePrompt() {
+
+  const topic =
+    get("customTopic") || get("topic");
+
+  if (topic === "自訂主題") {
+    alert("請輸入自訂閱讀主題！");
+    return;
+  }
+
+  document.getElementById("promptResult").value =
+`你是一位專業的第二語言華語教師及閱讀教材設計者。
+
+請依照以下條件設計一份完整的華語閱讀教材。
+
+【學習者程度】
+${get("level")}
+
+【閱讀主題】
+${topic}
+
+【文章類型】
+${get("genre")}
+
+【文章字數】
+${get("length")}
+
+【目標生詞】
+${get("words") || "依照學習者程度選擇適當詞彙"}
+
+【目標語法】
+${get("grammar") || "依照學習者程度選擇適當語法"}
+
+【測驗題數】
+${get("count")} 題
+
+【測驗類型】
+${get("questionType")}
+
+【閱讀輔助方式】
+${get("support")}
+
+【教材設計要求】
+
+1. 使用自然、正確的繁體中文。
+2. 文章難度須符合指定的學習者程度。
+3. 避免過多超出程度的詞彙及複雜語法。
+4. 自然地融入指定的目標生詞及語法。
+5. 文章內容須完整且具有連貫性。
+6. 測驗題目應依照文章內容設計。
+7. 選擇題應有合理的干擾選項及明確答案。
+8. 提供教師用參考答案及解析。
+9. 提供閱讀前、閱讀中及閱讀後的教學活動。
+10. 若無法確認詞彙的官方分級，請標示為教學難度估計。
+
+【輸出格式】
+
+一、文章標題
+二、閱讀文章
+三、重點生詞與語法
+四、閱讀理解測驗
+五、教師用答案與解析
+六、延伸口語討論
+七、教學建議
+
+請生成可以直接使用於華語課堂的閱讀教材。`;
+
+  document.getElementById("status").textContent =
+    "AI 閱讀教材提示詞已成功生成！";
+}
+
+async function copyPrompt() {
+
+  const text = get("promptResult");
+
+  if (!text) {
+    alert("請先生成提示詞！");
+    return;
+  }
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    document.getElementById("status").textContent =
+      "已成功複製提示詞！";
+
+  } catch (error) {
+
+    document.getElementById("promptResult").select();
+
+    document.getElementById("status").textContent =
+      "請手動複製選取的文字。";
+  }
+}
+
+function loadReading() {
+
+  currentReading = readings[get("sample")];
+
+  document.getElementById("readingArea").style.display =
+    "block";
+
+  document.getElementById("readingTitle").textContent =
+    currentReading.title;
+
+  document.getElementById("readingLevel").textContent =
+    "建議程度：" + currentReading.level;
+
+  document.getElementById("readingText").textContent =
+    currentReading.text;
+
+  const vocabulary =
+    document.getElementById("vocabulary");
+
+  vocabulary.replaceChildren();
+
+  currentReading.words.forEach(word => {
+    add("p", word, vocabulary);
+  });
+
+  renderQuestions();
+}
+
+function renderQuestions() {
+
+  if (!currentReading) return;
+
+  const output = document.getElementById("questions");
+
+  output.replaceChildren();
+
+  currentReading.questions.forEach((question, index) => {
+
+    const card = document.createElement("div");
+
+    card.className = "question";
+
+    output.appendChild(card);
+
+    add(
+      "h3",
+      (index + 1) + ". " + question.q,
+      card
+    );
+
+    question.options.forEach((option, optionIndex) => {
+
+      const label = document.createElement("label");
+
+      label.className = "option";
+
+      const radio = document.createElement("input");
+
+      radio.type = "radio";
+      radio.name = "question" + index;
+      radio.value = optionIndex;
+
+      label.appendChild(radio);
+
+      label.appendChild(
+        document.createTextNode(
+          String.fromCharCode(65 + optionIndex) +
+          ". " + option
+        )
+      );
+
+      card.appendChild(label);
+    });
+
+    const feedback = add("p", "", card);
+
+    feedback.id = "feedback" + index;
+  });
+
+  document.getElementById("score").textContent = "";
+}
+
+function checkAnswers() {
+
+  if (!currentReading) return;
+
+  const total = currentReading.questions.length;
+
+  let score = 0;
+
+  let unanswered = 0;
+
+  currentReading.questions.forEach((question, index) => {
+
+    const selected = document.querySelector(
+      'input[name="question' + index + '"]:checked'
+    );
+
+    if (!selected) unanswered++;
+  });
+
+  if (unanswered > 0) {
+
+    alert("還有 " + unanswered + " 題尚未作答！");
+
+    return;
+  }
+
+  currentReading.questions.forEach((question, index) => {
+
+    const selected = document.querySelector(
+      'input[name="question' + index + '"]:checked'
+    );
+
+    const feedback =
+      document.getElementById("feedback" + index);
+
+    if (Number(selected.value) === question.answer) {
+
+      score++;
+
+      feedback.className = "correct";
+
+      feedback.textContent =
+        "✓ 答對了！" + question.reason;
+
+    } else {
+
+      feedback.className = "wrong";
+
+      feedback.textContent =
+        "正確答案：" +
+        question.options[question.answer] +
+        "。" + question.reason;
+    }
+  });
+
+  const percentage =
+    Math.round(score / total * 100);
+
+  document.getElementById("score").textContent =
+    "測驗結果：" + score + " / " + total +
+    " 題，得分 " + percentage + " 分";
+}
+
+function resetQuiz() {
+
+  renderQuestions();
+}
+
+function printWorksheet() {
+
+  if (!currentReading) {
+
+    alert("請先載入閱讀教材！");
+
+    return;
+  }
+
+  const area = document.getElementById("printArea");
+
+  area.replaceChildren();
+
+  add("h1", "華語分級閱讀工作單", area);
+
+  add(
+    "p",
+    "姓名：____________ 日期：____________",
+    area
+  );
+
+  add(
+    "p",
+    "建議程度：" + currentReading.level,
+    area
+  );
+
+  add("h2", currentReading.title, area);
+
+  const article = add(
+    "p",
+    currentReading.text,
+    area
+  );
+
+  article.style.whiteSpace = "pre-wrap";
+
+  add("h2", "一、重點生詞", area);
+
+  currentReading.words.forEach(word => {
+
+    add("p", word, area);
+  });
+
+  add("h2", "二、閱讀理解測驗", area);
+
+  currentReading.questions.forEach((question, index) => {
+
+    add(
+      "h3",
+      (index + 1) + ". " + question.q,
+      area
+    );
+
+    question.options.forEach((option, i) => {
+
+      add(
+        "p",
+        "□ " + String.fromCharCode(65 + i) +
+        ". " + option,
+        area
+      );
+    });
+  });
+
+  add("h2", "三、延伸討論", area);
+
+  add(
+    "p",
+    "你對這篇文章有什麼想法？請用華語分享你的經驗或看法。",
+    area
+  );
+
+  add(
+    "p",
+    "________________________________________________",
+    area
+  );
+
+  add(
+    "p",
+    "________________________________________________",
+    area
+  );
+
+  const answers = document.createElement("section");
+
+  answers.className = "answer-page";
+
+  area.appendChild(answers);
+
+  add("h1", "教師用答案與解析", answers);
+
+  currentReading.questions.forEach((question, index) => {
+
+    add(
+      "h3",
+      (index + 1) + ". " +
+      String.fromCharCode(65 + question.answer) +
+      ". " + question.options[question.answer],
+      answers
+    );
+
+    add("p", question.reason, answers);
+  });
+
+  window.print();
+}
+
+updateLength();
+
+</script>
+
+</body>
+</html>
